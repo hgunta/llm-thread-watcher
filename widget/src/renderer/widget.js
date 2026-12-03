@@ -4,6 +4,7 @@ let collapsed = false;
 let readOpen = localStorage.getItem("readOpen") === "1";
 let muted = localStorage.getItem("muted") === "1";
 let lastStatus = null; // key -> status, null until the first state arrives
+let lastSeen = new Map();
 const justPopped = new Set();
 
 const BREAD = "M7 29Q6 29 6 28V15C2 14 2.5 5 10 5C12.5 3 19.5 3 22 5C29.5 5 30 14 26 15V28Q26 29 25 29Z";
@@ -157,11 +158,14 @@ $("#clearRead").addEventListener("click", () => window.widget.command({ type: "c
 
 function playTransitions(threads) {
   const next = new Map(threads.map((t) => [t.key, t.status]));
+  const nextSeen = new Map(threads.map((t) => [t.key, !!t.seen]));
   if (lastStatus) {
     let pops = 0;
     let clunks = 0;
+    let chomps = 0;
     for (const t of threads) {
       const prev = lastStatus.get(t.key);
+      if (t.status === "done" && prev === "done" && t.seen && lastSeen.get(t.key) === false) chomps++;
       if (t.status === "done" && prev === "generating") {
         pops++;
         if (!t.seen) {
@@ -174,9 +178,11 @@ function playTransitions(threads) {
     if (!muted) {
       for (let i = 0; i < pops; i++) setTimeout(Toaster.pop, i * 450);
       if (!pops && clunks) Toaster.clunk();
+      if (!pops && !clunks && chomps) Toaster.chomp();
     }
   }
   lastStatus = next;
+  lastSeen = nextSeen;
 }
 
 $("#sound").addEventListener("click", () => {

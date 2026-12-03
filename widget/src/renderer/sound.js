@@ -1,5 +1,5 @@
 // Synthesized toaster sounds (no audio files): a lever "clunk" when a chat starts
-// and a spring "pop" plus bell "ding" when it finishes.
+// a spring "pop" plus bell "ding" when it finishes, and a "chomp" when you read it.
 const Toaster = (() => {
   let ctx;
   const ac = () => (ctx ??= new AudioContext());
@@ -61,5 +61,20 @@ const Toaster = (() => {
     click(c, t + 0.07, { freq: 2600, q: 4, gain: 0.25, len: 0.025 });
   }
 
-  return { pop, clunk };
+  // Bite: a dull jaw thump followed by a short burst of dry crunches.
+  function chomp(c = ac(), t0 = 0) {
+    const t = c.currentTime + 0.02 + t0;
+    tone(c, t, { type: "sine", from: 140, to: 60, gain: 0.3, decay: 0.09 });
+    const crunches = [0, 0.018, 0.04, 0.055, 0.08, 0.11, 0.135];
+    crunches.forEach((dt, i) => {
+      click(c, t + 0.01 + dt, {
+        freq: 1800 + Math.random() * 2600,
+        q: 1.2,
+        gain: 0.55 * (1 - i / crunches.length) + 0.1,
+        len: 0.02 + Math.random() * 0.02
+      });
+    });
+  }
+
+  return { pop, clunk, chomp };
 })();

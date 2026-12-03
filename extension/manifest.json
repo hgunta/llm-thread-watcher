@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LLM Thread Watcher",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Watches ChatGPT, Claude, Gemini, Codex, Jules and Devin tabs and feeds the Toaster desktop widget.",
   "permissions": [
     "storage",

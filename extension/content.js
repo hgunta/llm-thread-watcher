@@ -3,7 +3,14 @@
   const CHATGPT = {
     // Codex web lives under chatgpt.com/codex.
     name: (path) => (path.startsWith("/codex") ? "Codex" : "ChatGPT"),
-    selectors: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop streaming" i]']
+    selectors: [
+      '[data-testid="stop-button"]',
+      'button[aria-label="Stop" i]',
+      '#composer-submit-button[aria-label*="Stop" i]',
+      'button[aria-label*="Stop streaming" i]',
+      'form button[aria-label^="Stop" i]:not([aria-label*="record" i]):not([aria-label*="dictat" i]):not([aria-label*="voice" i])',
+      '.result-streaming'
+    ]
   };
   const SITES = {
     "chatgpt.com": CHATGPT,
@@ -42,8 +49,9 @@
         if (isVisible(el)) return true;
       }
     }
-    for (const el of document.querySelectorAll("button[aria-label]")) {
-      if (GENERIC_LABEL.test(el.getAttribute("aria-label")) && isVisible(el)) return true;
+    for (const el of document.querySelectorAll("button[aria-label], button[title], button[data-testid]")) {
+      const label = [el.getAttribute("aria-label"), el.getAttribute("title"), el.getAttribute("data-testid")].join(" ");
+      if ((GENERIC_LABEL.test(label) || /\bstop-button\b/i.test(label)) && isVisible(el)) return true;
     }
     return false;
   }
