@@ -5,17 +5,9 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header>
-    <h1>LLM Thread Watcher</h1>
-    <button id="clear" title="Mark finished threads as read">Clear finished</button>
-  </header>
-  <ul id="list"></ul>
-  <p id="empty" hidden>No chat tabs open. Open ChatGPT, Claude or Gemini and send a message.</p>
-  <details>
-    <summary>Settings</summary>
-    <label><input type="checkbox" id="notifyWhenFocused"> Notify even when I'm looking at the tab</label>
-    <label><input type="checkbox" id="requireInteraction"> Keep notifications on screen until dismissed</label>
-  </details>
+  <h1>LLM Thread Watcher</h1>
+  <p id="status">Checking…</p>
+  <p class="hint">Your chats show up in the Toaster desktop widget.</p>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -66,8 +66,24 @@ function item(t, kind, now) {
       : `${t.site} · popped ${fmt(now - t.finishedAt)} ago${t.startedAt ? ` · ${fmt(t.finishedAt - t.startedAt)} in the toaster` : ""}`;
   li.innerHTML = `<span class="icon-wrap">${ICONS[kind]}<span class="site"></span></span><div class="info"><div class="title"></div><div class="meta"></div></div>`;
   if (kind === "new" && justPopped.has(t.key)) li.classList.add("pop");
-  li.querySelector(".site").classList.add(t.site);
-  li.querySelector(".site").textContent = t.site[0];
+  const badge = li.querySelector(".site");
+  badge.title = t.site;
+  const letter = () => {
+    badge.classList.add("letter");
+    badge.textContent = t.site[0];
+  };
+  if (t.favIconUrl) {
+    const img = document.createElement("img");
+    img.src = t.favIconUrl;
+    img.alt = t.site;
+    img.addEventListener("error", () => {
+      img.remove();
+      letter();
+    });
+    badge.append(img);
+  } else {
+    letter();
+  }
   li.querySelector(".title").textContent = cleanTitle(t);
   li.querySelector(".meta").textContent = meta;
   if (kind === "new") {

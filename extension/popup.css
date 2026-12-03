@@ -1,29 +1,11 @@
-body { width: 340px; margin: 0; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #111; background: #fff; }
-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
-h1 { font-size: 14px; margin: 0; }
-header button { font: inherit; font-size: 12px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
-ul { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
-li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f3f4f6; }
-li:hover { background: #f3f4f6; }
-.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: #9ca3af; }
-.generating .dot { background: #2563eb; animation: pulse 1s infinite alternate; }
-.done .dot { background: #16a34a; }
-.done.seen .dot { background: #86efac; }
-@keyframes pulse { from { opacity: 1; } to { opacity: .3; } }
-.info { min-width: 0; flex: 1; }
-.title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.done.seen .title, .idle .title { font-weight: 400; }
-.meta { color: #6b7280; font-size: 12px; }
-#empty { padding: 16px 12px; color: #6b7280; margin: 0; }
-details { padding: 8px 12px 10px; border-top: 1px solid #e5e7eb; }
-summary { cursor: pointer; color: #374151; }
-label { display: block; margin-top: 6px; }
+body { width: 260px; margin: 0; padding: 12px 14px; font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #111; background: #fff; }
+h1 { font-size: 14px; margin: 0 0 8px; }
+p { margin: 0 0 6px; }
+#status::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; background: #9ca3af; }
+#status.on::before { background: #16a34a; }
+#status.off::before { background: #dc2626; }
+.hint { color: #6b7280; font-size: 12px; }
 @media (prefers-color-scheme: dark) {
   body { background: #1f2937; color: #f3f4f6; }
-  header, details { border-color: #374151; }
-  li { border-color: #374151; }
-  li:hover { background: #374151; }
-  header button { background: #374151; color: #f3f4f6; border-color: #4b5563; }
-  summary { color: #d1d5db; }
-  .meta, #empty { color: #9ca3af; }
+  .hint { color: #9ca3af; }
 }

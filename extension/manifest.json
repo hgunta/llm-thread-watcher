@@ -1,10 +1,9 @@
 {
   "manifest_version": 3,
   "name": "LLM Thread Watcher",
-  "version": "1.1.0",
-  "description": "Tracks ChatGPT, Claude and Gemini tabs and notifies you when a reply finishes generating.",
+  "version": "1.2.0",
+  "description": "Watches ChatGPT, Claude and Gemini tabs and feeds the Toaster desktop widget.",
   "permissions": [
-    "notifications",
     "storage",
     "tabs",
     "alarms"
@@ -40,13 +39,5 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  },
-  "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Alt+Shift+L"
-      },
-      "description": "Open the thread list"
-    }
   }
 }
