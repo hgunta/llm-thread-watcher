@@ -142,12 +142,21 @@ ipcMain.on("fit-height", (_, height) => {
 ipcMain.on("command", (_, cmd) => bridge.sendCommand(cmd));
 ipcMain.on("hide", () => win.hide());
 
+if (process.platform === "win32") app.setAppUserModelId("com.hgunta.llmthreadwidget");
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => win && win.showInactive());
   app.whenReady().then(() => {
     loadPrefs();
+    if (process.platform === "win32" && !prefs.runKeyMigrated) {
+      // Older builds registered the Run key under Electron's default name.
+      app.setLoginItemSettings({ openAtLogin: false, name: "electron.app.Electron" });
+      if (prefs.autostartInitialized) app.setLoginItemSettings({ openAtLogin: true });
+      prefs.runKeyMigrated = true;
+      savePrefs();
+    }
     if (!prefs.autostartInitialized && process.platform !== "linux") {
       app.setLoginItemSettings({ openAtLogin: true });
       prefs.autostartInitialized = true;

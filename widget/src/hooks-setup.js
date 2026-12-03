@@ -17,7 +17,7 @@ const TOOLS = [
     tool: "codex",
     file: [".codex", "hooks.json"],
     events: ["UserPromptSubmit", "Stop", "Interrupt", "SessionEnd"],
-    handler: (command) => ({ type: "command", command, commandWindows: command, async: true, timeout: 3 })
+    handler: (command) => ({ type: "command", command, commandWindows: command, async: true, timeout: 10 })
   },
   {
     name: "Gemini CLI",
