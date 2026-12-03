@@ -18,7 +18,7 @@ Two parts:
 4. Pin it (puzzle icon → pin). Reload chat tabs that were already open.
 
 ### 2. Widget (once, optional)
-Run `LLM Thread Widget Setup 1.0.0.exe` (or the portable `.exe` if you'd rather not install). It starts with Windows automatically and lives in the tray. The extension finds it on its own — nothing to pair or configure. Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.
+Unzip `LLM-Thread-Widget-1.0.0-win-x64.zip` somewhere permanent (e.g. `C:\Tools\LLM Thread Widget`) and run `LLM Thread Widget.exe` once. From then on it starts with Windows automatically and lives in the tray. The extension finds it on its own — nothing to pair or configure. Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.
 
 ## Using it
 - A thread moves from **Ready** to **Eaten** when you switch to its tab, click it in the widget, or hit ✓.
@@ -39,5 +39,5 @@ If notifications don't show up: Windows **Settings → System → Notifications*
 cd widget
 npm install
 npm start           # run locally
-npm run dist:win    # Windows installer + portable exe in widget/dist
+npm run dist:win    # Windows zip in widget/dist
 ```

@@ -8,7 +8,7 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis portable --x64"
+    "dist:win": "electron-builder --win zip --x64"
   },
   "build": {
     "appId": "com.hgunta.llmthreadwidget",
@@ -24,16 +24,8 @@
     },
     "win": {
       "icon": "assets/icon.png",
-      "signAndEditExecutable": false
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "runAfterFinish": true,
-      "createDesktopShortcut": false
-    },
-    "portable": {
-      "artifactName": "${productName}-${version}-portable.exe"
+      "signAndEditExecutable": false,
+      "artifactName": "LLM-Thread-Widget-${version}-win-x64.${ext}"
     }
   },
   "dependencies": {
