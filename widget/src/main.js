@@ -90,7 +90,7 @@ function setupTerminalHooks(enable) {
   const tips = enable
     ? "\n\nStart a new session in each tool to pick this up. In Codex, run /hooks once and trust the Toaster hooks."
     : "";
-  dialog.showMessageBox({ type: "info", title: "Toaster", message: "Terminal tools", detail: results.join("\n") + tips });
+  dialog.showMessageBox({ type: "info", title: "OpenToaster", message: "Terminal tools", detail: results.join("\n") + tips });
 }
 
 const currentTheme = () =>
@@ -163,7 +163,7 @@ function showWidgetMenu() {
 
 function buildTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "assets", "tray.png")));
-  tray.setToolTip("LLM Thread Widget");
+  tray.setToolTip("OpenToaster");
   refreshTray();
   tray.on("click", toggleWindow);
 }
@@ -217,6 +217,8 @@ ipcMain.on("fit-height", (_, height) => {
 ipcMain.on("command", (_, cmd) => bridge.sendCommand(cmd));
 
 if (process.platform === "win32") app.setAppUserModelId("com.hgunta.llmthreadwidget");
+// Keep the settings folder from before the OpenToaster rename (prefs, hook script, update log).
+app.setPath("userData", path.join(app.getPath("appData"), "LLM Thread Widget"));
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -238,7 +240,7 @@ if (!app.requestSingleInstanceLock()) {
     if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleCollapsed)) {
       dialog.showMessageBox({
         type: "warning",
-        title: "Toaster",
+        title: "OpenToaster",
         message: "Ctrl+Alt+T is already used by another app.",
         detail: "Use the Toaster tray menu to expand or shrink the widget."
       });

@@ -1,4 +1,4 @@
-# LLM Thread Watcher
+# OpenToaster
 
 Know when your AI chats and coding agents are done, without babysitting them.
 
@@ -14,7 +14,7 @@ Two parts:
 
 | Part | What it does | Required? |
 |---|---|---|
-| `widget/` (Windows app "LLM Thread Widget") | Always-on-top "Toaster" widget that keeps every thread in view: **Toasting** (running), **Ready** (finished, not looked at yet), **Eaten** (finished and viewed). Plays a toaster pop-and-ding when a chat finishes. Each thread shows its site's logo. |
+| `widget/` (Windows app "OpenToaster") | Always-on-top toaster widget that keeps every thread in view: **Toasting** (running), **Ready** (finished, not looked at yet), **Eaten** (finished and viewed). Plays a toaster pop-and-ding when a chat finishes. Each thread shows its site's logo. |
 | `extension/` (Chrome/Edge) | Runs in the background, watches chat tabs and feeds the widget. Its toolbar popup only shows whether the widget is connected. |
 
 ## Install
@@ -22,23 +22,23 @@ Two parts:
 Download the latest files from [Releases](https://github.com/hgunta/llm-thread-watcher/releases/latest).
 
 ### 1. Widget (once)
-Run `LLM-Thread-Widget-Setup-<version>.exe`. Windows SmartScreen warns because the app isn't code-signed: **More info → Run anyway**. The installer adds Start menu and desktop shortcuts and an uninstaller (Settings → Apps). The widget starts with Windows and lives in the tray.
+Run `OpenToaster-Setup-<version>.exe`. Windows SmartScreen warns because the app isn't code-signed: **More info → Run anyway**. The installer adds Start menu and desktop shortcuts and an uninstaller (Settings → Apps). The widget starts with Windows and lives in the tray.
 
 ### 2. Extension (once)
-1. Unzip `llm-thread-watcher-extension.zip` somewhere permanent, e.g. `C:\Tools\llm-thread-watcher`.
+1. Unzip `opentoaster-extension.zip` somewhere permanent, e.g. `C:\Tools\opentoaster`.
 2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
 3. **Load unpacked** → pick the `extension` folder.
 4. Reload chat tabs that were already open. The extension finds the widget on its own.
 
 ### 3. Terminal tools (optional)
-Right-click the Toaster tray icon → **Connect Claude Code, Codex and Gemini CLI**. This adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.gemini/settings.json` (only for tools that are installed; the original file is saved next to it as `*.toaster-backup`). Start a new session in each tool afterwards. Codex asks you to trust new hooks once: run `/hooks` and trust the Toaster entries. **Disconnect terminal tools** removes them again.
+Right-click the OpenToaster tray icon → **Connect Claude Code, Codex and Gemini CLI**. This adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.gemini/settings.json` (only for tools that are installed; the original file is saved next to it as `*.toaster-backup`). Start a new session in each tool afterwards. Codex asks you to trust new hooks once: run `/hooks` and trust the Toaster entries. **Disconnect terminal tools** removes them again.
 
 Terminal threads show up as `<project folder> · <your prompt>`. Clicking one marks it read (the widget can't bring a terminal window to the front). If you interrupt Claude Code with Esc, its thread stays in Toasting until your next prompt.
 
 ## Using it
 - A thread moves from **Ready** to **Eaten** when you switch to its tab, click it in the widget, or hit ✓.
 - Click any thread in the widget to jump to that tab. **Mark all read** / **Clear** tidy up.
-- **–** shrinks the widget to a mini toaster: slices glow while chats are toasting, a slice pops up when one is ready, and badges show the counts. Click it to expand. Drag the header (or the toaster's frame) to move it.
+- **–** shrinks the widget to a mini toaster: slices glow while chats are toasting, a slice pops up when one is ready, and badges show the counts. Click it to expand. Drag the header or the mini toaster to move it.
 - Speaker button mutes the toaster sound.
 - **Ctrl+Alt+T** switches between the full widget and the mini toaster from anywhere.
 - Right-click the widget or the tray icon: Theme (Match Windows / Light / Dark), hide completely, toggle "Start with Windows", quit.
@@ -49,7 +49,7 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 - The extension connects to the widget over `ws://127.0.0.1:47823` (localhost only; the widget only accepts browser-extension origins) and retries every 30 s if the widget isn't running.
 
 ## Updates
-- **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away. The log is `%APPDATA%\LLM Thread Widget\updater.log`.
+- **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away. The log is `%APPDATA%\LLM Thread Widget\updater.log` (the settings folder kept its pre-rename name).
 - **Extension:** replace the `extension` folder with the one from the new release's zip, then click the reload icon on the extension in `chrome://extensions`. (Publishing to the Chrome Web Store would make this automatic.)
 
 ## Releasing a new version
@@ -64,3 +64,6 @@ npm install
 npm start           # run locally
 npm run dist:win    # installer + zip in widget/dist (on Linux this needs wine)
 ```
+
+## License
+[MIT](LICENSE)
