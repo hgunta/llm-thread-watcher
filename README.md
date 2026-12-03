@@ -40,6 +40,7 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 - Click any thread in the widget to jump to that tab. **Mark all read** / **Clear** tidy up.
 - **–** collapses the widget to a small pill ("2 toasting · 1 ready"); click the pill to expand. Drag the header (or the pill's grip) to move it.
 - Speaker button mutes the toaster sound.
+- **Ctrl+Alt+T** shows or hides the widget from anywhere.
 - Tray icon: show/hide, toggle "Start with Windows", quit.
 
 ## How it works

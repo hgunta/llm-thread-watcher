@@ -1,4 +1,6 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, globalShortcut } = require("electron");
+
+const TOGGLE_SHORTCUT = "CommandOrControl+Alt+T";
 const path = require("path");
 const fs = require("fs");
 const { startBridge } = require("./bridge");
@@ -88,7 +90,7 @@ function buildTray() {
   const refresh = () =>
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: "Show / hide widget", click: toggleWindow },
+        { label: "Show / hide widget", accelerator: TOGGLE_SHORTCUT, click: toggleWindow },
         {
           label: "Start with Windows",
           type: "checkbox",
@@ -165,7 +167,17 @@ if (!app.requestSingleInstanceLock()) {
     bridge = startBridge((state) => win && win.webContents.send("state", state));
     createWindow();
     buildTray();
+    if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleWindow)) {
+      dialog.showMessageBox({
+        type: "warning",
+        title: "Toaster",
+        message: "Ctrl+Alt+T is already used by another app.",
+        detail: "Use the Toaster tray icon to show or hide the widget."
+      });
+    }
     initUpdater();
   });
   app.on("window-all-closed", (e) => e.preventDefault());
 }
+
+app.on("will-quit", () => globalShortcut.unregisterAll());
