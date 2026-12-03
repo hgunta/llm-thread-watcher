@@ -70,6 +70,14 @@ function toggleWindow() {
   else win.showInactive();
 }
 
+// Global shortcut: switch between the full widget and the mini toaster.
+function toggleCollapsed() {
+  if (!win.isVisible()) {
+    win.showInactive();
+    win.webContents.send("collapse", false);
+  } else win.webContents.send("collapse", !prefs.collapsed);
+}
+
 function setupTerminalHooks(enable) {
   let results;
   try {
@@ -100,7 +108,8 @@ function buildTray() {
   const refresh = () =>
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: "Show / hide widget", accelerator: TOGGLE_SHORTCUT, click: toggleWindow },
+        { label: "Expand / shrink to toaster", accelerator: TOGGLE_SHORTCUT, click: toggleCollapsed },
+        { label: "Show / hide completely", click: toggleWindow },
         {
           label: "Start with Windows",
           type: "checkbox",
@@ -174,7 +183,6 @@ ipcMain.on("fit-height", (_, height) => {
   win.setResizable(false);
 });
 ipcMain.on("command", (_, cmd) => bridge.sendCommand(cmd));
-ipcMain.on("hide", () => win.hide());
 
 if (process.platform === "win32") app.setAppUserModelId("com.hgunta.llmthreadwidget");
 
@@ -195,12 +203,12 @@ if (!app.requestSingleInstanceLock()) {
     bridge = startBridge((state) => win && win.webContents.send("state", state));
     createWindow();
     buildTray();
-    if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleWindow)) {
+    if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleCollapsed)) {
       dialog.showMessageBox({
         type: "warning",
         title: "Toaster",
         message: "Ctrl+Alt+T is already used by another app.",
-        detail: "Use the Toaster tray icon to show or hide the widget."
+        detail: "Use the Toaster tray menu to expand or shrink the widget."
       });
     }
     initUpdater();

@@ -160,7 +160,7 @@ function setCollapsed(v) {
 
 $("#collapse").addEventListener("click", () => setCollapsed(true));
 $("#expand").addEventListener("click", () => setCollapsed(false));
-$("#hide").addEventListener("click", () => window.widget.hide());
+window.widget.onCollapse(setCollapsed);
 $("#toggleRead").addEventListener("click", () => {
   readOpen = !readOpen;
   localStorage.setItem("readOpen", readOpen ? "1" : "0");

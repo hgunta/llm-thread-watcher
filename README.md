@@ -38,10 +38,10 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 ## Using it
 - A thread moves from **Ready** to **Eaten** when you switch to its tab, click it in the widget, or hit ✓.
 - Click any thread in the widget to jump to that tab. **Mark all read** / **Clear** tidy up.
-- **–** collapses the widget to a small pill ("2 toasting · 1 ready"); click the pill to expand. Drag the header (or the pill's grip) to move it.
+- **–** shrinks the widget to a mini toaster: slices glow while chats are toasting, a slice pops up when one is ready, and badges show the counts. Click it to expand. Drag the header (or the toaster's frame) to move it.
 - Speaker button mutes the toaster sound.
-- **Ctrl+Alt+T** shows or hides the widget from anywhere.
-- Tray icon: show/hide, toggle "Start with Windows", quit.
+- **Ctrl+Alt+T** switches between the full widget and the mini toaster from anywhere.
+- Tray icon: Theme (Match Windows / Light / Dark), hide completely, toggle "Start with Windows", quit.
 
 ## How it works
 - `extension/content.js` checks each chat page for the site's "Stop" button, which only exists while a reply is streaming. Gone for 1.5 s = finished. If a site changes its markup, update `SITES` at the top of that file.

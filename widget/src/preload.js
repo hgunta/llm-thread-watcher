@@ -7,5 +7,5 @@ contextBridge.exposeInMainWorld("widget", {
   setCollapsed: (v) => ipcRenderer.send("set-collapsed", v),
   fitHeight: (h) => ipcRenderer.send("fit-height", h),
   command: (cmd) => ipcRenderer.send("command", cmd),
-  hide: () => ipcRenderer.send("hide")
+  onCollapse: (cb) => ipcRenderer.on("collapse", (_, v) => cb(v))
 });
