@@ -4,10 +4,11 @@ Know when your AI chats and coding agents are done, without babysitting them.
 
 | Tool | Tracked via | Status |
 |---|---|---|
-| ChatGPT, Claude.ai, Gemini | Extension (looks for the Stop button) | Tested on mock pages only |
+| ChatGPT, Gemini | Extension (looks for the Stop button) | Tested on the live sites |
+| Claude.ai | Extension | Tested on mock pages only |
 | Codex web (chatgpt.com/codex), Claude Code on the web (claude.ai/code) | Extension | Best-guess detection, unverified |
 | Jules (jules.google.com), Devin (app.devin.ai) | Extension | Best-guess detection, unverified |
-| Claude Code CLI, Codex CLI, Gemini CLI | Their hook settings, added by the widget | Widget side tested; hooks untested on Windows |
+| Claude Code CLI, Codex CLI, Gemini CLI | Their hook settings, added by the widget | Hook setup and script tested on Windows; not yet with the real CLIs |
 
 Two parts:
 
@@ -18,14 +19,16 @@ Two parts:
 
 ## Install
 
-### 1. Extension (once)
-1. Unzip somewhere permanent, e.g. `C:\Tools\llm-thread-watcher`.
+Download the latest files from [Releases](https://github.com/hgunta/llm-thread-watcher/releases/latest).
+
+### 1. Widget (once)
+Run `LLM-Thread-Widget-Setup-<version>.exe`. Windows SmartScreen warns because the app isn't code-signed: **More info → Run anyway**. The installer adds Start menu and desktop shortcuts and an uninstaller (Settings → Apps). The widget starts with Windows and lives in the tray.
+
+### 2. Extension (once)
+1. Unzip `llm-thread-watcher-extension.zip` somewhere permanent, e.g. `C:\Tools\llm-thread-watcher`.
 2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
 3. **Load unpacked** → pick the `extension` folder.
-4. Pin it (puzzle icon → pin). Reload chat tabs that were already open.
-
-### 2. Widget (once)
-Unzip `LLM-Thread-Widget-1.0.0-win-x64.zip` somewhere permanent (e.g. `C:\Tools\LLM Thread Widget`) and run `LLM Thread Widget.exe` once. From then on it starts with Windows automatically and lives in the tray. The extension finds it on its own — nothing to pair or configure. Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.
+4. Reload chat tabs that were already open. The extension finds the widget on its own.
 
 ### 3. Terminal tools (optional)
 Right-click the Toaster tray icon → **Connect Claude Code, Codex and Gemini CLI**. This adds hooks to `~/.claude/settings.json`, `~/.codex/hooks.json` and `~/.gemini/settings.json` (only for tools that are installed; the original file is saved next to it as `*.toaster-backup`). Start a new session in each tool afterwards. Codex asks you to trust new hooks once: run `/hooks` and trust the Toaster entries. **Disconnect terminal tools** removes them again.
@@ -44,10 +47,19 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 - Terminal hooks run `toaster-hook.ps1`, which POSTs the hook's JSON to `http://127.0.0.1:47823/hook/<tool>`. Requests from web pages are rejected.
 - The extension connects to the widget over `ws://127.0.0.1:47823` (localhost only; the widget only accepts browser-extension origins) and retries every 30 s if the widget isn't running.
 
-## Building the widget
+## Updates
+- **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away.
+- **Extension:** replace the `extension` folder with the one from the new release's zip, then click the reload icon on the extension in `chrome://extensions`. (Publishing to the Chrome Web Store would make this automatic.)
+
+## Releasing a new version
+1. Make the change, then bump `"version"` in `widget/package.json` (e.g. `1.0.1`), and in `extension/manifest.json` if the extension changed.
+2. Commit, then tag and push: `git tag v1.0.1 && git push origin main v1.0.1`.
+3. The **Release** GitHub Action builds the installer on Windows and publishes it, with the extension zip, as a GitHub release. Installed widgets pick it up automatically.
+
+## Building locally
 ```
 cd widget
 npm install
 npm start           # run locally
-npm run dist:win    # Windows zip in widget/dist
+npm run dist:win    # installer + zip in widget/dist (on Linux this needs wine)
 ```

@@ -3,6 +3,7 @@ const path = require("path");
 const fs = require("fs");
 const { startBridge } = require("./bridge");
 const { configureHooks, MARK } = require("./hooks-setup");
+const { initUpdater, checkForUpdatesNow } = require("./updater");
 
 const FULL_WIDTH = 320;
 const PILL = { width: 236, height: 44 };
@@ -110,6 +111,7 @@ function buildTray() {
           click: () => setupTerminalHooks(false)
         },
         { type: "separator" },
+        { label: `Check for updates (v${app.getVersion()})`, visible: process.platform === "win32", click: checkForUpdatesNow },
         { label: "Quit", click: () => app.quit() }
       ])
     );
@@ -165,6 +167,7 @@ if (!app.requestSingleInstanceLock()) {
     bridge = startBridge((state) => win && win.webContents.send("state", state));
     createWindow();
     buildTray();
+    initUpdater();
   });
   app.on("window-all-closed", (e) => e.preventDefault());
 }

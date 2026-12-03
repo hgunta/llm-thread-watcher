@@ -8,7 +8,8 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win zip --x64"
+    "dist:win": "electron-builder --win nsis zip --x64 --publish never",
+    "release:win": "electron-builder --win nsis --x64 --publish always"
   },
   "build": {
     "appId": "com.hgunta.llmthreadwidget",
@@ -24,11 +25,30 @@
     },
     "win": {
       "icon": "assets/icon.png",
-      "signAndEditExecutable": false,
       "artifactName": "LLM-Thread-Widget-${version}-win-x64.${ext}"
-    }
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LLM Thread Widget",
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "artifactName": "LLM-Thread-Widget-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hgunta",
+        "repo": "llm-thread-watcher",
+        "releaseType": "release"
+      }
+    ]
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "ws": "^8.23.1"
   },
   "devDependencies": {

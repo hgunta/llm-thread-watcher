@@ -1,0 +1,48 @@
+// Auto-update from GitHub Releases (installer builds only; the zip build can't self-update).
+const { app, dialog } = require("electron");
+
+let autoUpdater = null;
+let manualCheck = false;
+
+function initUpdater() {
+  if (!app.isPackaged || process.platform !== "win32") return;
+  ({ autoUpdater } = require("electron-updater"));
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on("update-downloaded", async ({ version }) => {
+    const { response } = await dialog.showMessageBox({
+      type: "info",
+      title: "Toaster update",
+      message: `Version ${version} is ready.`,
+      detail: "Restart now to update, or it will install the next time Toaster quits.",
+      buttons: ["Restart now", "Later"],
+      defaultId: 0,
+      cancelId: 1
+    });
+    if (response === 0) autoUpdater.quitAndInstall(true, true);
+  });
+  autoUpdater.on("update-not-available", () => {
+    if (manualCheck) dialog.showMessageBox({ type: "info", title: "Toaster", message: `You're on the latest version (${app.getVersion()}).` });
+    manualCheck = false;
+  });
+  autoUpdater.on("error", (err) => {
+    if (manualCheck) dialog.showMessageBox({ type: "warning", title: "Toaster", message: "Couldn't check for updates.", detail: String(err?.message || err) });
+    manualCheck = false;
+  });
+
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 10_000);
+  setInterval(check, 6 * 60 * 60 * 1000);
+}
+
+function checkForUpdatesNow() {
+  if (!autoUpdater) {
+    dialog.showMessageBox({ type: "info", title: "Toaster", message: "Updates only work in the installed version.", detail: "Install Toaster with LLM-Thread-Widget-Setup.exe to get automatic updates." });
+    return;
+  }
+  manualCheck = true;
+  autoUpdater.checkForUpdates().catch(() => {});
+}
+
+module.exports = { initUpdater, checkForUpdatesNow };
