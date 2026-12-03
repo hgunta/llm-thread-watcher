@@ -13,10 +13,10 @@ function cleanTitle(title, site) {
 }
 
 function describe(t, now) {
-  if (t.status === "generating") return `Generating… ${fmtDuration(now - t.startedAt)}`;
+  if (t.status === "generating") return `Toasting… ${fmtDuration(now - t.startedAt)}`;
   if (t.status === "done") {
     const took = t.startedAt ? ` in ${fmtDuration(t.finishedAt - t.startedAt)}` : "";
-    return `Finished${took} · ${fmtDuration(now - t.finishedAt)} ago`;
+    return `Ready${took} · ${fmtDuration(now - t.finishedAt)} ago`;
   }
   return "Idle";
 }

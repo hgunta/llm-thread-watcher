@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "LLM Thread Watcher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Tracks ChatGPT, Claude and Gemini tabs and notifies you when a reply finishes generating.",
   "permissions": [
     "notifications",
     "storage",
-    "tabs"
+    "tabs",
+    "alarms"
   ],
   "background": {
     "service_worker": "background.js"

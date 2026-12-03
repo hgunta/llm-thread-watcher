@@ -1,22 +1,43 @@
 # LLM Thread Watcher
 
-Chrome/Edge extension that tracks your ChatGPT, Claude.ai and Gemini tabs and shows a Windows notification when a reply finishes generating.
+Know when your ChatGPT, Claude.ai and Gemini chats are done, without babysitting the tabs.
 
-- Toolbar badge: blue number = threads still generating, green ✓N = finished threads you haven't looked at yet.
-- Popup (toolbar icon or Alt+Shift+L): every open chat tab with its status. Click one to jump to it.
-- Notifications: by default only when you're not already looking at that tab (change this in the popup's Settings). Click a notification to open the tab.
+Two parts:
 
-## Install (Windows, Chrome or Edge)
+| Part | What it does | Required? |
+|---|---|---|
+| `extension/` (Chrome/Edge) | Watches chat tabs, shows a "Ding! … is ready" notification, toolbar badge and popup list | Yes |
+| `widget/` (Windows app "LLM Thread Widget") | Always-on-top "Toaster" widget that keeps every thread in view: **Toasting** (running), **Ready** (finished, not looked at yet), **Eaten** (finished and viewed). Plays a toaster pop-and-ding when a chat finishes. | Optional |
 
-1. Unzip this folder somewhere permanent, e.g. `C:\Tools\llm-thread-watcher`.
-2. Open `chrome://extensions` (Edge: `edge://extensions`).
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and pick the unzipped folder.
-5. Pin the extension (puzzle icon → pin) so you can see the badge.
-6. Reload any chat tabs that were already open.
+## Install
 
-If notifications don't show up, check Windows **Settings → System → Notifications**: notifications must be on for Chrome/Edge, and Do Not Disturb / Focus must be off.
+### 1. Extension (once)
+1. Unzip somewhere permanent, e.g. `C:\Tools\llm-thread-watcher`.
+2. Open `chrome://extensions` (Edge: `edge://extensions`) and turn on **Developer mode**.
+3. **Load unpacked** → pick the `extension` folder.
+4. Pin it (puzzle icon → pin). Reload chat tabs that were already open.
 
-## How detection works
+### 2. Widget (once, optional)
+Run `LLM Thread Widget Setup 1.0.0.exe` (or the portable `.exe` if you'd rather not install). It starts with Windows automatically and lives in the tray. The extension finds it on its own — nothing to pair or configure. Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.
 
-`content.js` checks the page every 0.75 s for the site's "Stop" button, which only exists while a reply is streaming. When the button has been gone for 1.5 s, the thread counts as finished. If a site changes its markup and detection breaks, update the selectors in `SITES` at the top of `content.js`.
+## Using it
+- A thread moves from **Ready** to **Eaten** when you switch to its tab, click it in the widget, or hit ✓.
+- Click any thread in the widget to jump to that tab. **Mark all read** / **Clear** tidy up.
+- **–** collapses the widget to a small pill ("2 toasting · 1 ready"); click the pill to expand. Drag the header (or the pill's grip) to move it.
+- Speaker button mutes the toaster sound. When the widget is running, the browser notification is silent so you don't get two sounds.
+- Tray icon: show/hide, toggle "Start with Windows", quit.
+- Extension popup (toolbar icon or **Alt+Shift+L**) still works with or without the widget.
+
+If notifications don't show up: Windows **Settings → System → Notifications** — notifications on for Chrome/Edge, Do Not Disturb off.
+
+## How it works
+- `extension/content.js` checks each chat page for the site's "Stop" button, which only exists while a reply is streaming. Gone for 1.5 s = finished. If a site changes its markup, update `SITES` at the top of that file.
+- The extension connects to the widget over `ws://127.0.0.1:47823` (localhost only; the widget only accepts browser-extension origins) and retries every 30 s if the widget isn't running.
+
+## Building the widget
+```
+cd widget
+npm install
+npm start           # run locally
+npm run dist:win    # Windows installer + portable exe in widget/dist
+```

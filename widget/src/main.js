@@ -1,0 +1,134 @@
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require("electron");
+const path = require("path");
+const fs = require("fs");
+const { startBridge } = require("./bridge");
+
+const FULL_WIDTH = 320;
+const PILL = { width: 236, height: 44 };
+const MAX_HEIGHT = 560;
+
+let win;
+let tray;
+let bridge;
+let prefs = { x: null, y: null, collapsed: false, autostartInitialized: false };
+const prefsFile = () => path.join(app.getPath("userData"), "prefs.json");
+
+function loadPrefs() {
+  try {
+    prefs = { ...prefs, ...JSON.parse(fs.readFileSync(prefsFile(), "utf8")) };
+  } catch {}
+}
+function savePrefs() {
+  try {
+    fs.mkdirSync(path.dirname(prefsFile()), { recursive: true });
+    fs.writeFileSync(prefsFile(), JSON.stringify(prefs));
+  } catch {}
+}
+
+function defaultPosition(width) {
+  const { workArea } = screen.getPrimaryDisplay();
+  return { x: workArea.x + workArea.width - width - 16, y: workArea.y + 16 };
+}
+
+function createWindow() {
+  const width = prefs.collapsed ? PILL.width : FULL_WIDTH;
+  const pos = prefs.x != null ? { x: prefs.x, y: prefs.y } : defaultPosition(width);
+  win = new BrowserWindow({
+    ...pos,
+    width,
+    height: prefs.collapsed ? PILL.height : 200,
+    frame: false,
+    transparent: process.platform !== "linux",
+    backgroundColor: process.platform === "linux" ? "#17181c" : "#00000000",
+    resizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    fullscreenable: false,
+    maximizable: false,
+    show: false,
+    icon: path.join(__dirname, "..", "assets", "icon.png"),
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, autoplayPolicy: "no-user-gesture-required" }
+  });
+  win.setAlwaysOnTop(true, "floating");
+  win.setVisibleOnAllWorkspaces(true);
+  win.loadFile(path.join(__dirname, "renderer", "index.html"));
+  win.once("ready-to-show", () => win.showInactive());
+  win.on("moved", () => {
+    const [x, y] = win.getPosition();
+    Object.assign(prefs, { x, y });
+    savePrefs();
+  });
+}
+
+function toggleWindow() {
+  if (win.isVisible()) win.hide();
+  else win.showInactive();
+}
+
+function buildTray() {
+  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "assets", "tray.png")));
+  tray.setToolTip("LLM Thread Widget");
+  const refresh = () =>
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: "Show / hide widget", click: toggleWindow },
+        {
+          label: "Start with Windows",
+          type: "checkbox",
+          visible: process.platform !== "linux",
+          checked: app.getLoginItemSettings().openAtLogin,
+          click: (item) => {
+            app.setLoginItemSettings({ openAtLogin: item.checked });
+            refresh();
+          }
+        },
+        { type: "separator" },
+        { label: "Quit", click: () => app.quit() }
+      ])
+    );
+  refresh();
+  tray.on("click", toggleWindow);
+}
+
+ipcMain.handle("get-state", () => ({ collapsed: prefs.collapsed, ...bridge.snapshot() }));
+ipcMain.on("set-collapsed", (_, collapsed) => {
+  prefs.collapsed = collapsed;
+  savePrefs();
+  const [x, y] = win.getPosition();
+  const [oldW] = win.getSize();
+  const newW = collapsed ? PILL.width : FULL_WIDTH;
+  // Keep the right edge anchored so the widget doesn't jump when the default spot is top-right.
+  win.setResizable(true);
+  win.setBounds({ x: x + oldW - newW, y, width: newW, height: collapsed ? PILL.height : win.getSize()[1] });
+  win.setResizable(false);
+});
+ipcMain.on("fit-height", (_, height) => {
+  if (prefs.collapsed) return;
+  const h = Math.min(MAX_HEIGHT, Math.max(80, Math.ceil(height)));
+  const [w, oldH] = win.getSize();
+  if (h === oldH) return;
+  // Some window managers ignore setSize on non-resizable windows.
+  win.setResizable(true);
+  win.setSize(w, h);
+  win.setResizable(false);
+});
+ipcMain.on("command", (_, cmd) => bridge.sendCommand(cmd));
+ipcMain.on("hide", () => win.hide());
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on("second-instance", () => win && win.showInactive());
+  app.whenReady().then(() => {
+    loadPrefs();
+    if (!prefs.autostartInitialized && process.platform !== "linux") {
+      app.setLoginItemSettings({ openAtLogin: true });
+      prefs.autostartInitialized = true;
+      savePrefs();
+    }
+    bridge = startBridge((state) => win && win.webContents.send("state", state));
+    createWindow();
+    buildTray();
+  });
+  app.on("window-all-closed", (e) => e.preventDefault());
+}

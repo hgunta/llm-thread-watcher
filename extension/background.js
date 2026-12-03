@@ -8,6 +8,7 @@ function withThreads(fn) {
     const result = await fn(threads);
     await chrome.storage.session.set({ threads });
     await updateBadge(threads);
+    pushToWidget(threads);
     return result;
   }).catch((err) => console.error(err));
   return queue;
@@ -55,10 +56,12 @@ async function notifyFinished(thread, tab) {
   await chrome.notifications.create(`tab-${tab.id}`, {
     type: "basic",
     iconUrl: "icons/icon128.png",
-    title: `${thread.site} finished`,
+    title: `Ding! ${thread.site} is ready`,
     message: cleanTitle(thread.title, thread.site),
-    contextMessage: secs != null ? `Generated for ${secs}s · click to open` : "Click to open",
+    contextMessage: secs != null ? `Toasted for ${secs}s · click to open` : "Click to open",
     requireInteraction: settings.requireInteraction,
+    // The desktop widget plays its own toaster sound, so don't double up with the system chime.
+    silent: widget?.readyState === WebSocket.OPEN,
     priority: 2
   });
   return true;
@@ -140,16 +143,81 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
   if (msg.type === "clearFinished") {
-    withThreads((threads) => {
-      for (const t of Object.values(threads)) {
-        if (t.status === "done") {
-          t.status = "idle";
-          t.seen = true;
-        }
-      }
-    }).then(() => sendResponse(true));
+    clearDone(() => true).then(() => sendResponse(true));
     return true;
   }
 });
+
+function clearDone(predicate) {
+  return withThreads((threads) => {
+    for (const t of Object.values(threads)) {
+      if (t.status === "done" && predicate(t)) {
+        t.status = "idle";
+        t.seen = true;
+      }
+    }
+  });
+}
+
+function setSeen(predicate) {
+  return withThreads((threads) => {
+    for (const t of Object.values(threads)) if (t.status === "done" && predicate(t)) t.seen = true;
+  });
+}
+
+// --- Desktop widget bridge -------------------------------------------------
+// The optional LLM Thread Widget app listens on localhost. If it isn't running,
+// connection attempts fail quietly and we retry every 30s.
+const WIDGET_URL = "ws://127.0.0.1:47823";
+const BROWSER = /Edg\//.test(navigator.userAgent) ? "Edge" : "Chrome";
+let widget = null;
+let widgetPing = null;
+
+function widgetPayload(threads) {
+  const list = Object.values(threads)
+    .filter((t) => t.status !== "idle")
+    .map(({ tabId, site, title, status, seen, startedAt, finishedAt }) => ({ tabId, site, title, status, seen, startedAt, finishedAt }));
+  return JSON.stringify({ type: "state", browser: BROWSER, threads: list });
+}
+
+function pushToWidget(threads) {
+  if (widget?.readyState === WebSocket.OPEN) widget.send(widgetPayload(threads));
+}
+
+function connectWidget() {
+  if (widget && widget.readyState <= WebSocket.OPEN) return;
+  try {
+    widget = new WebSocket(WIDGET_URL);
+  } catch {
+    return;
+  }
+  widget.onopen = async () => {
+    const { threads = {} } = await chrome.storage.session.get("threads");
+    pushToWidget(threads);
+    // Regular traffic keeps the service worker alive while the widget is connected.
+    widgetPing = setInterval(() => widget?.readyState === WebSocket.OPEN && widget.send('{"type":"ping"}'), 20000);
+  };
+  widget.onmessage = (e) => {
+    let cmd;
+    try {
+      cmd = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (cmd.type === "focus") focusTab(cmd.tabId).catch(() => {});
+    if (cmd.type === "markRead") setSeen((t) => t.tabId === cmd.tabId);
+    if (cmd.type === "markAllRead") setSeen(() => true);
+    if (cmd.type === "clearRead") clearDone((t) => t.seen);
+  };
+  widget.onclose = () => {
+    clearInterval(widgetPing);
+    widget = null;
+  };
+  widget.onerror = () => {};
+}
+
+chrome.alarms.create("widget-reconnect", { periodInMinutes: 0.5 });
+chrome.alarms.onAlarm.addListener((a) => a.name === "widget-reconnect" && connectWidget());
+connectWidget();
 
 chrome.runtime.onStartup.addListener(() => chrome.storage.session.set({ threads: {} }));
