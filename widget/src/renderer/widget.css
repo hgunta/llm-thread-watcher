@@ -89,12 +89,27 @@ li.pop .ico { animation: popup .9s cubic-bezier(.3,1.6,.5,1); }
 .mark:hover { background: #ffffff33; }
 @keyframes pulse { from { opacity: 1; } to { opacity: .35; } }
 
-#pill { display: flex; align-items: center; height: 44px; background: var(--bg); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
+#pill { width: 76px; height: 76px; margin: 2px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 24px; }
 #pill[hidden] { display: none; }
-.grip { padding: 0 6px 0 12px; color: var(--faint); font-size: 12px; letter-spacing: -3px; cursor: grab; }
-#expand { flex: 1; height: 100%; text-align: left; padding-right: 14px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.chip { display: inline-flex; align-items: center; gap: 5px; }
-.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
-.chip.running .dot { background: var(--silver); animation: pulse 1s infinite alternate; }
-.chip.new .dot { background: #ffa733; }
-.chip.idle { color: var(--muted2); }
+.mini { position: relative; width: 58px; height: 58px; border-radius: 18px; }
+.mini:hover { background: var(--hover); }
+.mini-toaster { width: 50px; height: 50px; overflow: visible; }
+.mini-toaster .body { fill: #cdd6e2; stroke: #7a8496; stroke-width: 1.2; }
+.mini-toaster .slot { fill: #5a6474; }
+.mini-toaster .bread { fill: #f6e7c1; }
+.mini-toaster .crust { fill: #c99a62; }
+.mini-toaster .lever { fill: #3b82f6; transition: transform .3s; }
+.mini-toaster .glow { fill: #f97316; opacity: 0; }
+.mini-toaster .slices { transform: translateY(8px); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.mini.running .glow { animation: glow 1.2s ease-in-out infinite alternate; }
+.mini.running .lever { transform: translateY(4px); }
+.mini.running .slices { transform: translateY(9px); }
+.mini.running .bread { animation: brown 6s ease-in-out infinite alternate; }
+.mini.ready .slices { transform: translateY(-1px); }
+.mini.ready .bread { fill: #ffb43c; }
+.mini.ready .crust { fill: #e8741a; }
+.mini.ready .mini-toaster { filter: drop-shadow(0 0 4px #ff9f2e99); }
+.mini.offline .mini-toaster { opacity: .4; }
+.badge { position: absolute; bottom: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; border: 2px solid var(--bg); box-sizing: content-box; }
+.badge.running { left: -4px; background: var(--silver); color: var(--silvertext); }
+.badge.ready { right: -4px; background: #ffa733; color: #2a1a08; }

@@ -8,7 +8,7 @@ const { configureHooks, MARK } = require("./hooks-setup");
 const { initUpdater, checkForUpdatesNow } = require("./updater");
 
 const FULL_WIDTH = 320;
-const PILL = { width: 236, height: 44 };
+const PILL = { width: 80, height: 80 };
 const MAX_HEIGHT = 560;
 
 let win;

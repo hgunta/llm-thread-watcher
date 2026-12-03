@@ -12,7 +12,7 @@
       <span class="brand">Toaster</span>
       <span id="summary"></span>
       <button id="sound" class="icon nodrag" title="Toaster sound on/off"></button>
-      <button id="collapse" class="icon nodrag" title="Collapse to pill">&#8211;</button>
+      <button id="collapse" class="icon nodrag" title="Shrink to a toaster">&#8211;</button>
       <button id="hide" class="icon nodrag" title="Hide (click the tray icon to bring it back)">&#215;</button>
     </header>
     <div id="offline" hidden>Waiting for the browser extension&hellip;<br><small>Open Chrome or Edge with LLM Thread Watcher installed.</small></div>
@@ -21,8 +21,7 @@
     <section id="read"><h2><button class="toggle nodrag" id="toggleRead"><span class="chev">&#9656;</span> <span class="label">Eaten</span><span class="count"></span></button><button class="link nodrag" id="clearRead">Clear</button></h2><ul></ul></section>
     <p id="empty" hidden>The toaster is empty. Start a chat or coding agent.</p>
   </div>
-  <div id="pill" hidden>
-    <span class="grip drag" title="Drag">&#8942;&#8942;</span>
+  <div id="pill" class="drag" hidden>
     <button id="expand" class="nodrag" title="Expand"></button>
   </div>
   <script src="sound.js"></script>

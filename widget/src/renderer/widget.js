@@ -111,11 +111,24 @@ function fill(section, list, kind, now) {
 }
 
 function renderPill(g) {
-  const chips = [];
-  if (g.running.length) chips.push(`<span class="chip running"><span class="dot"></span>${g.running.length} toasting</span>`);
-  if (g.fresh.length) chips.push(`<span class="chip new"><span class="dot"></span>${g.fresh.length} ready</span>`);
-  if (!chips.length) chips.push(`<span class="chip idle">${state.connected ? "All eaten" : "Extension offline"}</span>`);
-  $("#expand").innerHTML = chips.join("");
+  const mode = !state.connected ? "offline" : g.fresh.length ? "ready" : g.running.length ? "running" : "idle";
+  const badge = (cls, n) => (n ? `<span class="badge ${cls}">${n}</span>` : "");
+  $("#expand").className = `nodrag mini ${mode}`;
+  $("#expand").title = [
+    g.running.length && `${g.running.length} toasting`,
+    g.fresh.length && `${g.fresh.length} ready`,
+    !state.connected && "Extension offline"
+  ].filter(Boolean).join(" · ") || "All eaten";
+  $("#expand").innerHTML = `<svg viewBox="0 0 32 32" class="mini-toaster">
+      <g class="slices">
+        <path d="${BREAD}" transform="translate(5.5 1) scale(.66)" class="crust"/>
+        <path d="${BREAD}" transform="translate(5.5 1) scale(.66) translate(16 17) scale(.76) translate(-16 -17)" class="bread"/>
+      </g>
+      <rect x="3" y="14" width="26" height="15" rx="5" class="body"/>
+      <rect x="9" y="15.6" width="14" height="1.8" rx=".9" class="slot"/>
+      <rect x="6" y="25" width="20" height="2" rx="1" class="glow"/>
+      <rect x="28" y="19" width="3.5" height="2.4" rx="1" class="lever"/>
+    </svg>${badge("running", g.running.length)}${badge("ready", g.fresh.length)}`;
 }
 
 function render() {
