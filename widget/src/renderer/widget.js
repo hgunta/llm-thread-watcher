@@ -159,7 +159,37 @@ function setCollapsed(v) {
 }
 
 $("#collapse").addEventListener("click", () => setCollapsed(true));
-$("#expand").addEventListener("click", () => setCollapsed(false));
+$("#expand").addEventListener("click", () => {
+  if (!justDragged) setCollapsed(false);
+});
+
+// Drag the widget by its header or the mini toaster.
+let drag = null;
+let justDragged = false;
+for (const handle of [$("header"), $("#pill")]) {
+  handle.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || (e.target.closest("button") && !e.target.closest("#expand"))) return;
+    drag = { x: e.screenX, y: e.screenY, moved: false };
+    handle.setPointerCapture(e.pointerId);
+    window.widget.dragStart();
+  });
+  handle.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.screenX - drag.x;
+    const dy = e.screenY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) window.widget.dragMove();
+  });
+  handle.addEventListener("pointerup", () => {
+    if (!drag) return;
+    // Pointer capture retargets the click to the handle, so expand the toaster here.
+    if (!drag.moved && handle.id === "pill") setCollapsed(false);
+    justDragged = true;
+    setTimeout(() => (justDragged = false), 0);
+    drag = null;
+    window.widget.dragEnd();
+  });
+}
 window.widget.onCollapse(setCollapsed);
 window.addEventListener("contextmenu", (e) => {
   e.preventDefault();

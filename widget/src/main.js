@@ -57,11 +57,6 @@ function createWindow() {
   win.setVisibleOnAllWorkspaces(true);
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   win.webContents.once("did-finish-load", sendTheme);
-  // Right-clicking a drag region on Windows opens the system menu instead of a DOM contextmenu event.
-  win.on("system-context-menu", (e) => {
-    e.preventDefault();
-    showWidgetMenu();
-  });
   win.once("ready-to-show", () => win.showInactive());
   win.on("moved", () => {
     const [x, y] = win.getPosition();
@@ -174,6 +169,28 @@ function buildTray() {
 }
 
 ipcMain.on("context-menu", showWidgetMenu);
+
+// Dragging is done by hand rather than with -webkit-app-region, because native drag
+// regions on Windows swallow right-clicks.
+let dragOrigin = null;
+ipcMain.on("drag-start", () => {
+  const [x, y] = win.getPosition();
+  const [width, height] = win.getSize();
+  dragOrigin = { x, y, width, height, cursor: screen.getCursorScreenPoint() };
+});
+ipcMain.on("drag-move", () => {
+  if (!dragOrigin) return;
+  const c = screen.getCursorScreenPoint();
+  // setBounds keeps the size fixed; setPosition can drift it on scaled Windows displays.
+  const { x, y, width, height, cursor } = dragOrigin;
+  win.setBounds({ x: x + c.x - cursor.x, y: y + c.y - cursor.y, width, height });
+});
+ipcMain.on("drag-end", () => {
+  dragOrigin = null;
+  const [x, y] = win.getPosition();
+  Object.assign(prefs, { x, y });
+  savePrefs();
+});
 ipcMain.handle("get-state", () => ({ collapsed: prefs.collapsed, theme: currentTheme(), ...bridge.snapshot() }));
 nativeTheme.on("updated", sendTheme);
 ipcMain.on("set-collapsed", (_, collapsed) => {
