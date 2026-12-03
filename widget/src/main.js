@@ -12,7 +12,7 @@ const MAX_HEIGHT = 560;
 let win;
 let tray;
 let bridge;
-let prefs = { x: null, y: null, collapsed: false, autostartInitialized: false };
+let prefs = { x: null, y: null, collapsed: false, startWithWindows: true };
 const prefsFile = () => path.join(app.getPath("userData"), "prefs.json");
 
 function loadPrefs() {
@@ -96,6 +96,8 @@ function buildTray() {
           checked: app.getLoginItemSettings().openAtLogin,
           click: (item) => {
             app.setLoginItemSettings({ openAtLogin: item.checked });
+            prefs.startWithWindows = item.checked;
+            savePrefs();
             refresh();
           }
         },
@@ -155,15 +157,11 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform === "win32" && !prefs.runKeyMigrated) {
       // Older builds registered the Run key under Electron's default name.
       app.setLoginItemSettings({ openAtLogin: false, name: "electron.app.Electron" });
-      if (prefs.autostartInitialized) app.setLoginItemSettings({ openAtLogin: true });
       prefs.runKeyMigrated = true;
       savePrefs();
     }
-    if (!prefs.autostartInitialized && process.platform !== "linux") {
-      app.setLoginItemSettings({ openAtLogin: true });
-      prefs.autostartInitialized = true;
-      savePrefs();
-    }
+    // Re-applied on every launch: updating from 1.0.0/1.0.1 runs their uninstaller, which deletes the Run key.
+    if (process.platform !== "linux") app.setLoginItemSettings({ openAtLogin: prefs.startWithWindows !== false });
     bridge = startBridge((state) => win && win.webContents.send("state", state));
     createWindow();
     buildTray();

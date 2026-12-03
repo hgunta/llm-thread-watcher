@@ -1,5 +1,17 @@
 // Auto-update from GitHub Releases (installer builds only; the zip build can't self-update).
 const { app, dialog } = require("electron");
+const fs = require("fs");
+const path = require("path");
+
+function fileLogger() {
+  const file = path.join(app.getPath("userData"), "updater.log");
+  const write = (level) => (...args) => {
+    try {
+      fs.appendFileSync(file, `${new Date().toISOString()} ${level} ${args.map(String).join(" ")}\n`);
+    } catch {}
+  };
+  return { info: write("info"), warn: write("warn"), error: write("error"), debug: () => {} };
+}
 
 let autoUpdater = null;
 let manualCheck = false;
@@ -7,6 +19,7 @@ let manualCheck = false;
 function initUpdater() {
   if (!app.isPackaged || process.platform !== "win32") return;
   ({ autoUpdater } = require("electron-updater"));
+  autoUpdater.logger = fileLogger();
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 

@@ -48,7 +48,7 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 - The extension connects to the widget over `ws://127.0.0.1:47823` (localhost only; the widget only accepts browser-extension origins) and retries every 30 s if the widget isn't running.
 
 ## Updates
-- **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away.
+- **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away. The log is `%APPDATA%\LLM Thread Widget\updater.log`.
 - **Extension:** replace the `extension` folder with the one from the new release's zip, then click the reload icon on the extension in `chrome://extensions`. (Publishing to the Chrome Web Store would make this automatic.)
 
 ## Releasing a new version
