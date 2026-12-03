@@ -92,6 +92,14 @@ chrome.tabs.onRemoved.addListener((tabId) =>
 
 chrome.runtime.onStartup.addListener(() => chrome.storage.session.set({ threads: {} }));
 
+// Chrome only injects content scripts on page load, so pick up tabs that were already open on install/update.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { content_scripts: [cs] } = chrome.runtime.getManifest();
+  for (const tab of await chrome.tabs.query({ url: cs.matches })) {
+    chrome.scripting.executeScript({ target: { tabId: tab.id }, files: cs.js }).catch(() => {});
+  }
+});
+
 // --- Desktop widget bridge -------------------------------------------------
 // The Toaster widget listens on localhost. If it isn't running, connection
 // attempts fail quietly and we retry every 30s.
