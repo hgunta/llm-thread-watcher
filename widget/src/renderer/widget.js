@@ -33,11 +33,11 @@ const ICONS = {
 const SPEAKER_ON = `<svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
 const SPEAKER_OFF = `<svg viewBox="0 0 24 24" width="14" height="14"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 
+// Whole minutes only; returns "" for anything under a minute so nothing ticks by the second.
 function fmt(ms) {
-  const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s}s`;
-  const m = Math.floor(s / 60);
-  return m < 60 ? `${m}m ${s % 60}s` : `${Math.floor(m / 60)}h ${m % 60}m`;
+  const m = Math.floor(Math.max(0, ms) / 60000);
+  if (m < 1) return "";
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 
 function cleanTitle(t) {
@@ -62,8 +62,10 @@ function item(t, kind, now) {
   li.title = "Open this chat";
   const meta =
     kind === "running"
-      ? `${t.site} · toasting ${fmt(now - t.startedAt)}`
-      : `${t.site} · popped ${fmt(now - t.finishedAt)} ago${t.startedAt ? ` · ${fmt(t.finishedAt - t.startedAt)} in the toaster` : ""}`;
+      ? `${t.site} · toasting${fmt(now - t.startedAt) && ` ${fmt(now - t.startedAt)}`}`
+      : `${t.site} · popped ${fmt(now - t.finishedAt) ? `${fmt(now - t.finishedAt)} ago` : "just now"}${
+          t.startedAt && fmt(t.finishedAt - t.startedAt) ? ` · ${fmt(t.finishedAt - t.startedAt)} in the toaster` : ""
+        }`;
   li.innerHTML = `<span class="icon-wrap">${ICONS[kind]}<span class="site"></span></span><div class="info"><div class="title"></div><div class="meta"></div></div>`;
   if (kind === "new" && justPopped.has(t.key)) li.classList.add("pop");
   const badge = li.querySelector(".site");
@@ -195,4 +197,4 @@ window.widget.getState().then((s) => {
   lastStatus ??= new Map(s.threads.map((t) => [t.key, t.status]));
   render();
 });
-setInterval(render, 1000);
+setInterval(render, 15000);
