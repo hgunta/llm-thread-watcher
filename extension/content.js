@@ -1,24 +1,33 @@
 // Detects whether the current chat tab is generating by looking for the site's "Stop" button.
 (() => {
+  const CHATGPT = {
+    // Codex web lives under chatgpt.com/codex.
+    name: (path) => (path.startsWith("/codex") ? "Codex" : "ChatGPT"),
+    selectors: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop streaming" i]']
+  };
   const SITES = {
-    "chatgpt.com": {
-      name: "ChatGPT",
-      selectors: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop streaming" i]']
-    },
-    "chat.openai.com": {
-      name: "ChatGPT",
-      selectors: ['button[data-testid="stop-button"]', 'button[aria-label*="Stop streaming" i]']
-    },
+    "chatgpt.com": CHATGPT,
+    "chat.openai.com": CHATGPT,
     "claude.ai": {
-      name: "Claude",
+      // Claude Code on the web lives under claude.ai/code.
+      name: (path) => (path.startsWith("/code") ? "Claude Code" : "Claude"),
       selectors: ['button[aria-label="Stop response" i]', '[data-is-streaming="true"]']
     },
     "gemini.google.com": {
       name: "Gemini",
       selectors: ['button[aria-label*="Stop response" i]', "button.send-button.stop"]
+    },
+    // Jules and Devin selectors are unverified best guesses; the generic Stop-label check also applies.
+    "jules.google.com": {
+      name: "Jules",
+      selectors: ['button[aria-label*="Stop Jules" i]', 'button[aria-label*="Pause Jules" i]']
+    },
+    "app.devin.ai": {
+      name: "Devin",
+      selectors: ['button[aria-label*="Stop Devin" i]', 'button[aria-label*="Pause Devin" i]']
     }
   };
-  const GENERIC_LABEL = /\bstop\s+(generating|streaming|response|answering)\b/i;
+  const GENERIC_LABEL = /\bstop\s+(generating|streaming|response|answering|task|run|agent)\b/i;
   const POLL_MS = 750;
   const FINISH_DEBOUNCE_MS = 1500;
 
@@ -49,7 +58,7 @@
     try {
       chrome.runtime.sendMessage({
         type,
-        site: site.name,
+        site: typeof site.name === "function" ? site.name(location.pathname) : site.name,
         title: document.title,
         url: location.href
       }).catch(() => {});

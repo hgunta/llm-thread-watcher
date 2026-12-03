@@ -41,7 +41,7 @@ function fmt(ms) {
 }
 
 function cleanTitle(t) {
-  const title = (t.title || "").replace(/\s*[-|]\s*(ChatGPT|Claude|Gemini)\s*$/i, "").trim();
+  const title = (t.title || "").replace(/\s*[-|]\s*(ChatGPT|Claude|Gemini|Codex|Jules|Devin)\s*$/i, "").trim();
   return title && title.toLowerCase() !== t.site.toLowerCase() ? title : `${t.site} chat`;
 }
 

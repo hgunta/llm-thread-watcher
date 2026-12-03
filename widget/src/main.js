@@ -1,7 +1,8 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
 const { startBridge } = require("./bridge");
+const { configureHooks, MARK } = require("./hooks-setup");
 
 const FULL_WIDTH = 320;
 const PILL = { width: 236, height: 44 };
@@ -65,6 +66,21 @@ function toggleWindow() {
   else win.showInactive();
 }
 
+function setupTerminalHooks(enable) {
+  let results;
+  try {
+    const script = path.join(app.getPath("userData"), MARK);
+    if (enable) fs.copyFileSync(path.join(__dirname, "..", "assets", MARK), script);
+    results = configureHooks(script, enable);
+  } catch (err) {
+    results = [`Failed: ${err.message}`];
+  }
+  const tips = enable
+    ? "\n\nStart a new session in each tool to pick this up. In Codex, run /hooks once and trust the Toaster hooks."
+    : "";
+  dialog.showMessageBox({ type: "info", title: "Toaster", message: "Terminal tools", detail: results.join("\n") + tips });
+}
+
 function buildTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "assets", "tray.png")));
   tray.setToolTip("LLM Thread Widget");
@@ -81,6 +97,17 @@ function buildTray() {
             app.setLoginItemSettings({ openAtLogin: item.checked });
             refresh();
           }
+        },
+        { type: "separator" },
+        {
+          label: "Connect Claude Code, Codex and Gemini CLI",
+          visible: process.platform === "win32",
+          click: () => setupTerminalHooks(true)
+        },
+        {
+          label: "Disconnect terminal tools",
+          visible: process.platform === "win32",
+          click: () => setupTerminalHooks(false)
         },
         { type: "separator" },
         { label: "Quit", click: () => app.quit() }
