@@ -19,7 +19,7 @@ Two parts:
 
 ## Install
 
-Download the latest files from [Releases](https://github.com/hgunta/llm-thread-watcher/releases/latest).
+Download the latest files from [Releases](https://github.com/hgunta/opentoaster/releases/latest).
 
 ### 1. Widget (once)
 Run `OpenToaster-Setup-<version>.exe`. Windows SmartScreen warns because the app isn't code-signed: **More info → Run anyway**. The installer adds Start menu and desktop shortcuts and an uninstaller (Settings → Apps). The widget starts with Windows and lives in the tray.

@@ -42,7 +42,7 @@
       {
         "provider": "github",
         "owner": "hgunta",
-        "repo": "llm-thread-watcher",
+        "repo": "opentoaster",
         "releaseType": "release"
       }
     ]
