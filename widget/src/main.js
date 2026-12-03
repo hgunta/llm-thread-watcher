@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, globalShortcut } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, globalShortcut, nativeTheme } = require("electron");
 
 const TOGGLE_SHORTCUT = "CommandOrControl+Alt+T";
 const path = require("path");
@@ -14,7 +14,7 @@ const MAX_HEIGHT = 560;
 let win;
 let tray;
 let bridge;
-let prefs = { x: null, y: null, collapsed: false, startWithWindows: true };
+let prefs = { x: null, y: null, collapsed: false, startWithWindows: true, theme: "system" };
 const prefsFile = () => path.join(app.getPath("userData"), "prefs.json");
 
 function loadPrefs() {
@@ -56,6 +56,7 @@ function createWindow() {
   win.setAlwaysOnTop(true, "floating");
   win.setVisibleOnAllWorkspaces(true);
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
+  win.webContents.once("did-finish-load", sendTheme);
   win.once("ready-to-show", () => win.showInactive());
   win.on("moved", () => {
     const [x, y] = win.getPosition();
@@ -84,6 +85,15 @@ function setupTerminalHooks(enable) {
   dialog.showMessageBox({ type: "info", title: "Toaster", message: "Terminal tools", detail: results.join("\n") + tips });
 }
 
+const currentTheme = () =>
+  prefs.theme === "light" || prefs.theme === "dark" ? prefs.theme : nativeTheme.shouldUseDarkColors ? "dark" : "light";
+function sendTheme() {
+  if (!win) return;
+  // Linux has no transparent window, so match the corners to the card colour.
+  if (process.platform === "linux") win.setBackgroundColor(currentTheme() === "light" ? "#ffffff" : "#17181c");
+  win.webContents.send("theme", currentTheme());
+}
+
 function buildTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "assets", "tray.png")));
   tray.setToolTip("LLM Thread Widget");
@@ -102,6 +112,23 @@ function buildTray() {
             savePrefs();
             refresh();
           }
+        },
+        {
+          label: "Theme",
+          submenu: [
+            ["system", "Match Windows"],
+            ["light", "Light"],
+            ["dark", "Dark"]
+          ].map(([value, label]) => ({
+            label,
+            type: "radio",
+            checked: (prefs.theme || "system") === value,
+            click: () => {
+              prefs.theme = value;
+              savePrefs();
+              sendTheme();
+            }
+          }))
         },
         { type: "separator" },
         {
@@ -123,7 +150,8 @@ function buildTray() {
   tray.on("click", toggleWindow);
 }
 
-ipcMain.handle("get-state", () => ({ collapsed: prefs.collapsed, ...bridge.snapshot() }));
+ipcMain.handle("get-state", () => ({ collapsed: prefs.collapsed, theme: currentTheme(), ...bridge.snapshot() }));
+nativeTheme.on("updated", sendTheme);
 ipcMain.on("set-collapsed", (_, collapsed) => {
   prefs.collapsed = collapsed;
   savePrefs();

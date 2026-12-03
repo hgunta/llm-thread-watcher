@@ -197,7 +197,10 @@ window.widget.onState((s) => {
   state = s;
   render();
 });
+const applyTheme = (t) => (document.documentElement.dataset.theme = t);
+window.widget.onTheme(applyTheme);
 window.widget.getState().then((s) => {
+  applyTheme(s.theme);
   collapsed = s.collapsed;
   state = { connected: s.connected, threads: s.threads };
   lastStatus ??= new Map(s.threads.map((t) => [t.key, t.status]));
