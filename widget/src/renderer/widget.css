@@ -21,7 +21,7 @@ section h2 { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8
 section h2 .toggle { display: flex; align-items: center; gap: 6px; letter-spacing: inherit; text-transform: inherit; font-weight: inherit; }
 .count { background: #2b2d34; color: #c9cbd3; border-radius: 9px; padding: 0 6px; font-size: 11px; letter-spacing: 0; }
 #new .count { background: #ffa733; color: #2a1a08; }
-#running .count { background: #f97316; color: #fff; }
+#running .count { background: #c9ccd3; color: #1d1f24; }
 .link { margin-left: auto; font-size: 11px; color: #7aa2ff; text-transform: none; letter-spacing: 0; font-weight: 400; }
 .link:hover { text-decoration: underline; }
 .chev { display: inline-block; transition: transform .15s; }
@@ -83,6 +83,6 @@ li.pop .ico { animation: popup .9s cubic-bezier(.3,1.6,.5,1); }
 #expand { flex: 1; height: 100%; text-align: left; padding-right: 14px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .chip { display: inline-flex; align-items: center; gap: 5px; }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
-.chip.running .dot { background: #f97316; animation: pulse 1s infinite alternate; }
+.chip.running .dot { background: #c9ccd3; animation: pulse 1s infinite alternate; }
 .chip.new .dot { background: #ffa733; }
 .chip.idle { color: #8b8e99; }
