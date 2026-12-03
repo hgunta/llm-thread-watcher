@@ -41,7 +41,7 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 - **–** shrinks the widget to a mini toaster: slices glow while chats are toasting, a slice pops up when one is ready, and badges show the counts. Click it to expand. Drag the header (or the toaster's frame) to move it.
 - Speaker button mutes the toaster sound.
 - **Ctrl+Alt+T** switches between the full widget and the mini toaster from anywhere.
-- Tray icon: Theme (Match Windows / Light / Dark), hide completely, toggle "Start with Windows", quit.
+- Right-click the widget or the tray icon: Theme (Match Windows / Light / Dark), hide completely, toggle "Start with Windows", quit.
 
 ## How it works
 - `extension/content.js` checks each chat page for the site's "Stop" button, which only exists while a reply is streaming. Gone for 1.5 s = finished. If a site changes its markup, update `SITES` at the top of that file.

@@ -57,6 +57,11 @@ function createWindow() {
   win.setVisibleOnAllWorkspaces(true);
   win.loadFile(path.join(__dirname, "renderer", "index.html"));
   win.webContents.once("did-finish-load", sendTheme);
+  // Right-clicking a drag region on Windows opens the system menu instead of a DOM contextmenu event.
+  win.on("system-context-menu", (e) => {
+    e.preventDefault();
+    showWidgetMenu();
+  });
   win.once("ready-to-show", () => win.showInactive());
   win.on("moved", () => {
     const [x, y] = win.getPosition();
@@ -102,63 +107,73 @@ function sendTheme() {
   win.webContents.send("theme", currentTheme());
 }
 
+// Shared by the tray icon and right-clicking the widget.
+function menuTemplate() {
+  return [
+    { label: "Expand / shrink to toaster", accelerator: TOGGLE_SHORTCUT, click: toggleCollapsed },
+    { label: "Show / hide completely", click: toggleWindow },
+    {
+      label: "Start with Windows",
+      type: "checkbox",
+      visible: process.platform !== "linux",
+      checked: app.getLoginItemSettings().openAtLogin,
+      click: (item) => {
+        app.setLoginItemSettings({ openAtLogin: item.checked });
+        prefs.startWithWindows = item.checked;
+        savePrefs();
+        refreshTray();
+      }
+    },
+    {
+      label: "Theme",
+      submenu: [
+        ["system", "Match Windows"],
+        ["light", "Light"],
+        ["dark", "Dark"]
+      ].map(([value, label]) => ({
+        label,
+        type: "radio",
+        checked: (prefs.theme || "system") === value,
+        click: () => {
+          prefs.theme = value;
+          savePrefs();
+          sendTheme();
+        }
+      }))
+    },
+    { type: "separator" },
+    {
+      label: "Connect Claude Code, Codex and Gemini CLI",
+      visible: process.platform === "win32",
+      click: () => setupTerminalHooks(true)
+    },
+    {
+      label: "Disconnect terminal tools",
+      visible: process.platform === "win32",
+      click: () => setupTerminalHooks(false)
+    },
+    { type: "separator" },
+    { label: `Check for updates (v${app.getVersion()})`, visible: process.platform === "win32", click: checkForUpdatesNow },
+    { label: "Quit", click: () => app.quit() }
+  ];
+}
+
+function refreshTray() {
+  tray.setContextMenu(Menu.buildFromTemplate(menuTemplate()));
+}
+
+function showWidgetMenu() {
+  Menu.buildFromTemplate(menuTemplate()).popup({ window: win });
+}
+
 function buildTray() {
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "..", "assets", "tray.png")));
   tray.setToolTip("LLM Thread Widget");
-  const refresh = () =>
-    tray.setContextMenu(
-      Menu.buildFromTemplate([
-        { label: "Expand / shrink to toaster", accelerator: TOGGLE_SHORTCUT, click: toggleCollapsed },
-        { label: "Show / hide completely", click: toggleWindow },
-        {
-          label: "Start with Windows",
-          type: "checkbox",
-          visible: process.platform !== "linux",
-          checked: app.getLoginItemSettings().openAtLogin,
-          click: (item) => {
-            app.setLoginItemSettings({ openAtLogin: item.checked });
-            prefs.startWithWindows = item.checked;
-            savePrefs();
-            refresh();
-          }
-        },
-        {
-          label: "Theme",
-          submenu: [
-            ["system", "Match Windows"],
-            ["light", "Light"],
-            ["dark", "Dark"]
-          ].map(([value, label]) => ({
-            label,
-            type: "radio",
-            checked: (prefs.theme || "system") === value,
-            click: () => {
-              prefs.theme = value;
-              savePrefs();
-              sendTheme();
-            }
-          }))
-        },
-        { type: "separator" },
-        {
-          label: "Connect Claude Code, Codex and Gemini CLI",
-          visible: process.platform === "win32",
-          click: () => setupTerminalHooks(true)
-        },
-        {
-          label: "Disconnect terminal tools",
-          visible: process.platform === "win32",
-          click: () => setupTerminalHooks(false)
-        },
-        { type: "separator" },
-        { label: `Check for updates (v${app.getVersion()})`, visible: process.platform === "win32", click: checkForUpdatesNow },
-        { label: "Quit", click: () => app.quit() }
-      ])
-    );
-  refresh();
+  refreshTray();
   tray.on("click", toggleWindow);
 }
 
+ipcMain.on("context-menu", showWidgetMenu);
 ipcMain.handle("get-state", () => ({ collapsed: prefs.collapsed, theme: currentTheme(), ...bridge.snapshot() }));
 nativeTheme.on("updated", sendTheme);
 ipcMain.on("set-collapsed", (_, collapsed) => {

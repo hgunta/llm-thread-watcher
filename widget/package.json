@@ -1,7 +1,7 @@
 {
   "name": "llm-thread-widget",
   "productName": "LLM Thread Widget",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Always-on-top widget showing running, new and read LLM chat threads from the LLM Thread Watcher extension.",
   "main": "src/main.js",
   "author": "hgunta",
