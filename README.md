@@ -3,7 +3,7 @@
 Chrome/Edge extension that tracks your ChatGPT, Claude.ai and Gemini tabs and shows a Windows notification when a reply finishes generating.
 
 - Toolbar badge: blue number = threads still generating, green ✓N = finished threads you haven't looked at yet.
-- Popup: every open chat tab with its status. Click one to jump to it.
+- Popup (toolbar icon or Alt+Shift+L): every open chat tab with its status. Click one to jump to it.
 - Notifications: by default only when you're not already looking at that tab (change this in the popup's Settings). Click a notification to open the tab.
 
 ## Install (Windows, Chrome or Edge)
