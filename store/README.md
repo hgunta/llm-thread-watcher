@@ -7,16 +7,16 @@ Upload `opentoaster-extension-store.zip` from the latest [release](https://githu
 | Field | Value |
 |---|---|
 | Name | OpenToaster |
-| Summary (132 chars max) | Never miss a finished AI reply. Tracks ChatGPT, Claude, Gemini and Devin tabs and shows them in a desktop toaster widget. |
+| Summary (132 chars max) | Never miss a finished AI reply. Shows which AI chat tabs are still working and which are done, in a desktop toaster widget. |
 | Category | Productivity (Chrome: Workflow & Planning) |
 | Language | English |
 | Homepage / support URL | https://github.com/hgunta/opentoaster |
 | Privacy policy URL | https://github.com/hgunta/opentoaster/blob/main/PRIVACY.md |
 
-**Description**
+**Description** (don't list the supported sites or products by name: the Chrome Web Store rejects that as excessive keywords)
 
 ```
-Start a long ChatGPT, Claude, Gemini or Devin task, switch to other work, and OpenToaster tells you when it's done, and keeps telling you until you look.
+Start a long AI chat or agent task, switch to other work, and OpenToaster tells you when it's done, and keeps telling you until you look.
 
 The extension watches your AI chat tabs and feeds the free OpenToaster desktop widget for Windows, a small always-on-top toaster:
 • Toasting – replies still being generated
@@ -25,7 +25,7 @@ The extension watches your AI chat tabs and feeds the free OpenToaster desktop w
 
 Click a chat in the widget to jump straight to its tab. The widget can shrink to a mini toaster whose slice pops up when something is ready. Ctrl+Alt+T switches between the two. Light and dark themes included.
 
-Also tracks Claude Code, Codex and Gemini CLI sessions in your terminal (optional).
+Can also track AI coding tools running in your terminal (optional).
 
 Requires the OpenToaster widget: https://github.com/hgunta/opentoaster/releases/latest
 

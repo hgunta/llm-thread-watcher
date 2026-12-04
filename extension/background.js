@@ -94,6 +94,16 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
   });
 });
 
+// Chrome gives a discarded (memory-saver) tab a new id when it reloads; keep tracking it under the new id.
+chrome.tabs.onReplaced.addListener((addedTabId, removedTabId) =>
+  withThreads((threads) => {
+    const t = threads[removedTabId];
+    if (!t) return;
+    delete threads[removedTabId];
+    threads[addedTabId] = { ...t, tabId: addedTabId };
+  })
+);
+
 chrome.tabs.onRemoved.addListener((tabId) =>
   withThreads((threads) => {
     delete threads[tabId];
