@@ -35,6 +35,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   const tab = sender.tab;
   if (!TAB_EVENTS.has(msg.type) || !tab || tab.id == null) return;
+  const focusRequestedAt = pendingFocus.get(tab.id);
+  if (msg.type === "hello" && focusRequestedAt) {
+    pendingFocus.delete(tab.id);
+    if (Date.now() - focusRequestedAt < 15000)
+      chrome.tabs.sendMessage(tab.id, { type: "focusComposer" }).catch(() => {});
+  }
   withThreads(async (threads) => {
     const prev = threads[tab.id];
     const t = {
@@ -58,10 +64,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   });
 });
 
+const pendingFocus = new Map();
+
 async function focusTab(tabId) {
   const tab = await chrome.tabs.update(tabId, { active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
-  chrome.tabs.sendMessage(tabId, { type: "focusComposer" }).catch(() => {});
+  // A discarded tab reloads on activation and has no content script yet; focus once it says hello.
+  chrome.tabs.sendMessage(tabId, { type: "focusComposer" }).catch(() => pendingFocus.set(tabId, Date.now()));
 }
 
 function updateWhere(predicate, patch) {

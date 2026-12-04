@@ -74,11 +74,15 @@
   }
 
   // Called when the user opens this tab from the widget, so they can type straight away.
-  function focusComposer() {
+  // Retries briefly because a freshly reloaded chat may not have rendered its composer yet.
+  function focusComposer(retries = 10) {
     const active = document.activeElement;
     if (active && active !== document.body && active.matches(EDITABLE)) return;
     const el = findComposer();
-    if (!el) return;
+    if (!el) {
+      if (retries > 0) setTimeout(() => focusComposer(retries - 1), 300);
+      return;
+    }
     el.focus({ preventScroll: true });
     placeCaretAtEnd(el);
   }
@@ -88,7 +92,7 @@
     focusComposer();
     // The window may not have OS focus yet; refocus once it does in case the page moved focus on activation.
     if (!document.hasFocus()) {
-      const refocus = () => focusComposer();
+      const refocus = () => focusComposer(0);
       window.addEventListener("focus", refocus, { once: true });
       setTimeout(() => window.removeEventListener("focus", refocus), 3000);
     }
