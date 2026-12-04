@@ -36,4 +36,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           Compress-Archive -Path extension -DestinationPath opentoaster-extension.zip
-          gh release upload "${{ github.ref_name }}" opentoaster-extension.zip --clobber
+          # Store uploads need manifest.json at the root of the zip.
+          Compress-Archive -Path extension\* -DestinationPath opentoaster-extension-store.zip
+          gh release upload "${{ github.ref_name }}" opentoaster-extension.zip opentoaster-extension-store.zip --clobber

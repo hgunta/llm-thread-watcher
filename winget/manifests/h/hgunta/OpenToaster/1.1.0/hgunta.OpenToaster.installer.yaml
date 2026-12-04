@@ -1,0 +1,14 @@
+PackageIdentifier: hgunta.OpenToaster
+PackageVersion: 1.1.0
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/hgunta/opentoaster/releases/download/v1.1.0/OpenToaster-Setup-1.1.0.exe
+    InstallerSha256: C7AA48901BC3B5A0E65F0705B78FB7ED71914480514B69C31511AECCC78ABC21
+ManifestType: installer
+ManifestVersion: 1.6.0

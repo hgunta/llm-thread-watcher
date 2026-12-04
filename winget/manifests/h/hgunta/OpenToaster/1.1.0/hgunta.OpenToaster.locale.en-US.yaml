@@ -1,0 +1,20 @@
+PackageIdentifier: hgunta.OpenToaster
+PackageVersion: 1.1.0
+PackageLocale: en-US
+Publisher: hgunta
+PublisherUrl: https://github.com/hgunta
+PublisherSupportUrl: https://github.com/hgunta/opentoaster/issues
+PrivacyUrl: https://github.com/hgunta/opentoaster/blob/main/PRIVACY.md
+PackageName: OpenToaster
+PackageUrl: https://github.com/hgunta/opentoaster
+License: MIT
+LicenseUrl: https://github.com/hgunta/opentoaster/blob/main/LICENSE
+ShortDescription: Always-on-top toaster widget that shows which AI chats and coding agents are still running, finished, or read.
+Tags:
+  - ai
+  - chatgpt
+  - claude
+  - gemini
+  - productivity
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

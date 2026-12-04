@@ -1,0 +1,58 @@
+# Publishing the extension to the Chrome Web Store and Edge Add-ons
+
+Upload `opentoaster-extension-store.zip` from the latest [release](https://github.com/hgunta/opentoaster/releases/latest) (manifest at the zip root). Images are in [`assets/`](assets).
+
+## Listing
+
+| Field | Value |
+|---|---|
+| Name | OpenToaster |
+| Summary (132 chars max) | Never miss a finished AI reply. Tracks ChatGPT, Claude, Gemini and Devin tabs and shows them in a desktop toaster widget. |
+| Category | Productivity (Chrome: Workflow & Planning) |
+| Language | English |
+| Homepage / support URL | https://github.com/hgunta/opentoaster |
+| Privacy policy URL | https://github.com/hgunta/opentoaster/blob/main/PRIVACY.md |
+
+**Description**
+
+```
+Start a long ChatGPT, Claude, Gemini or Devin task, switch to other work, and OpenToaster tells you when it's done, and keeps telling you until you look.
+
+The extension watches your AI chat tabs and feeds the free OpenToaster desktop widget for Windows, a small always-on-top toaster:
+• Toasting – replies still being generated
+• Ready – finished, but you haven't looked yet (bright orange, with a toaster "pop" sound)
+• Eaten – finished and read
+
+Click a chat in the widget to jump straight to its tab. The widget can shrink to a mini toaster whose slice pops up when something is ready. Ctrl+Alt+T switches between the two. Light and dark themes included.
+
+Also tracks Claude Code, Codex and Gemini CLI sessions in your terminal (optional).
+
+Requires the OpenToaster widget: https://github.com/hgunta/opentoaster/releases/latest
+
+Private by design: everything stays on your computer. The extension only talks to the widget over localhost, never reads your conversation text, and has no servers, accounts or analytics. Open source (MIT).
+```
+
+## Privacy practices tab (Chrome)
+
+**Single purpose:** Shows which AI chat tabs are still generating a reply and which have finished, in a desktop widget, so the user doesn't miss finished replies.
+
+**Permission justifications**
+
+| Permission | Justification |
+|---|---|
+| `storage` | Keeps the list of tracked chat tabs (status, title, timestamps) in session storage so it survives the service worker restarting. Cleared when the browser closes. |
+| `alarms` | Retries the connection to the local desktop widget every 30 seconds if it isn't running yet. |
+| `scripting` | When the extension is installed or updated, injects the detector into chat tabs that were already open, so the user doesn't have to reload them. |
+| Host permissions (chatgpt.com, chat.openai.com, claude.ai, gemini.google.com, jules.google.com, app.devin.ai) | The content script checks these chat sites for the Stop button that appears while a reply is generating. No other sites are accessed. |
+
+**Remote code:** No, I am not using remote code.
+
+**Data usage:** tick **Website content**, since the extension reads the tab title and whether a Stop button is present. Then certify all three statements: data is not sold, not used for unrelated purposes, and not used for creditworthiness.
+
+## Edge Add-ons
+Use the same zip, description, privacy URL and images. Edge asks for a 300×300 logo (`assets/logo-300.png`), the 440×280 small promo tile and screenshots.
+
+## After it's published
+Put the two extension IDs (shown in each dashboard) into `CHROME_EXTENSION_ID` and `EDGE_EXTENSION_ID` at the top of [`widget/build/installer.nsh`](../widget/build/installer.nsh) and release. From then on the widget installer adds the extension to Chrome and Edge, and the browser asks the user to enable it.
+
+To publish an extension update later, bump `version` in `extension/manifest.json`, release, and upload the new `opentoaster-extension-store.zip` in both dashboards.

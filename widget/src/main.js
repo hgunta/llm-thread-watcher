@@ -220,7 +220,13 @@ if (process.platform === "win32") app.setAppUserModelId("com.hgunta.llmthreadwid
 // Keep the settings folder from before the OpenToaster rename (prefs, hook script, update log).
 app.setPath("userData", path.join(app.getPath("appData"), "LLM Thread Widget"));
 
-if (!app.requestSingleInstanceLock()) {
+if (process.argv.includes("--remove-hooks")) {
+  // Run by the uninstaller so terminal tools aren't left calling a deleted script.
+  try {
+    configureHooks(path.join(app.getPath("userData"), MARK), false);
+  } catch {}
+  app.exit(0);
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", () => win && win.showInactive());

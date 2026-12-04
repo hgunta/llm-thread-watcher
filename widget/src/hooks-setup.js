@@ -31,11 +31,13 @@ const TOOLS = [
 const hookCommand = (script, tool) =>
   `powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "${script}" ${tool}`;
 
+const hasToasterHooks = (file) => fs.existsSync(file) && fs.readFileSync(file, "utf8").includes(MARK);
+
 function configureHooks(scriptPath, enable, home = os.homedir()) {
   const results = [];
   for (const t of TOOLS) {
     const file = path.join(home, ...t.file);
-    if (!fs.existsSync(path.dirname(file))) {
+    if (!fs.existsSync(path.dirname(file)) || (!enable && !hasToasterHooks(file))) {
       if (enable) results.push(`${t.name}: not found, skipped`);
       continue;
     }
