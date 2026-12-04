@@ -35,6 +35,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   const tab = sender.tab;
   if (!TAB_EVENTS.has(msg.type) || !tab || tab.id == null) return;
+  const focusRequestedAt = pendingFocus.get(tab.id);
+  if (msg.type === "hello" && focusRequestedAt) {
+    pendingFocus.delete(tab.id);
+    if (Date.now() - focusRequestedAt < 15000)
+      chrome.tabs.sendMessage(tab.id, { type: "focusComposer" }).catch(() => {});
+  }
   withThreads(async (threads) => {
     const prev = threads[tab.id];
     const t = {
@@ -58,9 +64,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   });
 });
 
+const pendingFocus = new Map();
+
 async function focusTab(tabId) {
   const tab = await chrome.tabs.update(tabId, { active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
+  // A discarded tab reloads on activation and has no content script yet; focus once it says hello.
+  chrome.tabs.sendMessage(tabId, { type: "focusComposer" }).catch(() => pendingFocus.set(tabId, Date.now()));
 }
 
 function updateWhere(predicate, patch) {
@@ -83,6 +93,16 @@ chrome.tabs.onUpdated.addListener((tabId, change) => {
     if (threads[tabId]) threads[tabId].favIconUrl = change.favIconUrl;
   });
 });
+
+// Chrome gives a discarded (memory-saver) tab a new id when it reloads; keep tracking it under the new id.
+chrome.tabs.onReplaced.addListener((addedTabId, removedTabId) =>
+  withThreads((threads) => {
+    const t = threads[removedTabId];
+    if (!t) return;
+    delete threads[removedTabId];
+    threads[addedTabId] = { ...t, tabId: addedTabId };
+  })
+);
 
 chrome.tabs.onRemoved.addListener((tabId) =>
   withThreads((threads) => {

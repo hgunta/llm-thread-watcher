@@ -10,7 +10,8 @@
       'button[aria-label*="Stop streaming" i]',
       'form button[aria-label^="Stop" i]:not([aria-label*="record" i]):not([aria-label*="dictat" i]):not([aria-label*="voice" i])',
       '.result-streaming'
-    ]
+    ],
+    composer: ['#prompt-textarea', 'textarea[name="prompt"]']
   };
   const SITES = {
     "chatgpt.com": CHATGPT,
@@ -18,11 +19,13 @@
     "claude.ai": {
       // Claude Code on the web lives under claude.ai/code.
       name: (path) => (path.startsWith("/code") ? "Claude Code" : "Claude"),
-      selectors: ['button[aria-label="Stop response" i]', '[data-is-streaming="true"]']
+      selectors: ['button[aria-label="Stop response" i]', '[data-is-streaming="true"]'],
+      composer: ['[data-testid="chat-input"]', 'div.ProseMirror[contenteditable="true"]']
     },
     "gemini.google.com": {
       name: "Gemini",
-      selectors: ['button[aria-label*="Stop response" i]', "button.send-button.stop"]
+      selectors: ['button[aria-label*="Stop response" i]', "button.send-button.stop"],
+      composer: ['rich-textarea .ql-editor[contenteditable="true"]']
     },
     // Jules and Devin selectors are unverified best guesses; the generic Stop-label check also applies.
     "jules.google.com": {
@@ -42,6 +45,58 @@
   if (!site) return;
 
   const isVisible = (el) => el.getClientRects().length > 0;
+
+  const EDITABLE = 'textarea:not([disabled]):not([readonly]), [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"]';
+
+  // The chat input: the site's known composer, else the lowest visible editable box on the page.
+  function findComposer() {
+    for (const sel of site.composer || []) {
+      const el = [...document.querySelectorAll(sel)].find(isVisible);
+      if (el) return el;
+    }
+    const candidates = [...document.querySelectorAll(EDITABLE)].filter(
+      (el) => isVisible(el) && !el.parentElement?.closest('[contenteditable="true"]')
+    );
+    return candidates.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0] || null;
+  }
+
+  function placeCaretAtEnd(el) {
+    if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
+      el.setSelectionRange(el.value.length, el.value.length);
+      return;
+    }
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+
+  // Called when the user opens this tab from the widget, so they can type straight away.
+  // Retries briefly because a freshly reloaded chat may not have rendered its composer yet.
+  function focusComposer(retries = 10) {
+    const active = document.activeElement;
+    if (active && active !== document.body && active.matches(EDITABLE)) return;
+    const el = findComposer();
+    if (!el) {
+      if (retries > 0) setTimeout(() => focusComposer(retries - 1), 300);
+      return;
+    }
+    el.focus({ preventScroll: true });
+    placeCaretAtEnd(el);
+  }
+
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg?.type !== "focusComposer") return;
+    focusComposer();
+    // The window may not have OS focus yet; refocus once it does in case the page moved focus on activation.
+    if (!document.hasFocus()) {
+      const refocus = () => focusComposer(0);
+      window.addEventListener("focus", refocus, { once: true });
+      setTimeout(() => window.removeEventListener("focus", refocus), 3000);
+    }
+  });
 
   function isGenerating() {
     for (const sel of site.selectors) {

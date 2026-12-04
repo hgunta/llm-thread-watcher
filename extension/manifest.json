@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "OpenToaster",
-  "version": "1.5.1",
-  "description": "Watches ChatGPT, Claude, Gemini, Codex, Jules and Devin tabs and feeds the OpenToaster desktop widget.",
+  "version": "1.6.0",
+  "description": "Lets you know when your AI chats and coding agents finish, through the OpenToaster desktop widget.",
   "permissions": [
     "storage",
     "alarms",
