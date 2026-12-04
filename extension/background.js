@@ -61,6 +61,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 async function focusTab(tabId) {
   const tab = await chrome.tabs.update(tabId, { active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
+  chrome.tabs.sendMessage(tabId, { type: "focusComposer" }).catch(() => {});
 }
 
 function updateWhere(predicate, patch) {
