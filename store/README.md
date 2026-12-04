@@ -23,7 +23,7 @@ The extension watches your AI chat tabs and feeds the free OpenToaster desktop w
 • Ready – finished, but you haven't looked yet (bright orange, with a toaster "pop" sound)
 • Eaten – finished and read
 
-Click a chat in the widget to jump straight to its tab. The widget can shrink to a mini toaster whose slice pops up when something is ready. Ctrl+Alt+T switches between the two. Light and dark themes included.
+Click a chat in the widget to jump straight to its tab, with the cursor already in the message box. The widget can shrink to a mini toaster whose slice pops up when something is ready. Ctrl+Alt+T switches between the two. Light and dark themes included.
 
 Can also track AI coding tools running in your terminal (optional).
 
