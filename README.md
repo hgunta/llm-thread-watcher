@@ -1,4 +1,4 @@
-# OpenToaster
+# <img src="brand/toaster.svg" width="40" alt=""> OpenToaster
 
 Know when your AI chats and coding agents are done, without babysitting them.
 

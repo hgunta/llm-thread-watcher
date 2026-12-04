@@ -100,6 +100,7 @@ li.pop .ico { animation: popup .9s cubic-bezier(.3,1.6,.5,1); }
 .mini-toaster .lever { fill: #3b82f6; transition: transform .3s; }
 .mini-toaster .glow { fill: #f97316; opacity: 0; }
 .mini-toaster .slices { transform: translateY(8px); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.mini.idle .slices { opacity: 0; }
 .mini.running .glow { animation: glow 1.2s ease-in-out infinite alternate; }
 .mini.running .lever { transform: translateY(4px); }
 .mini.running .slices { transform: translateY(9px); }
