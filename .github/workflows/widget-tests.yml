@@ -1,0 +1,23 @@
+name: Widget tests
+on:
+  pull_request:
+    paths:
+      - 'widget/**'
+      - '.github/workflows/widget-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'widget/**'
+      - '.github/workflows/widget-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check widget/src/main.js
+      - run: node --test widget/test/*.test.js
