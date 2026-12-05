@@ -46,7 +46,7 @@ function activateBrowser(browser, { platform = process.platform, run = execFile 
     // Static script and allowlisted process name: no page titles or URLs
     // are interpolated into commands. The extension remains the fallback.
     try {
-      run(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", ACTIVATE], {
+      run(powershell, ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(ACTIVATE, "utf16le").toString("base64")], {
         windowsHide: true,
         timeout: 3000,
         env: { ...process.env, TOASTER_WIDGET_PID: String(process.pid), TOASTER_BROWSER_PROCESS: browserProcess }
