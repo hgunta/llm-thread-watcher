@@ -50,6 +50,7 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 
 ## Updates
 - **Widget:** updates itself. It checks GitHub Releases at startup and every 6 hours, downloads new versions in the background and asks to restart. Tray → **Check for updates** checks right away. The log is `%APPDATA%\LLM Thread Widget\updater.log` (the settings folder kept its pre-rename name).
+- **Focus diagnostics (Windows):** right-click the widget or tray icon → **Open focus diagnostics**. This local log records only browser type, timestamp and native activation outcome (no chat text, titles or URLs).
 - **Extension:** replace the `extension` folder with the one from the new release's zip, then click the reload icon on the extension in `chrome://extensions`. (Publishing to the Chrome Web Store would make this automatic.)
 
 ## Releasing a new version
@@ -61,6 +62,8 @@ Terminal threads show up as `<project folder> · <your prompt>`. Clicking one ma
 ```
 cd widget
 npm install
+# On Windows, build the native focus helper once:
+powershell -NoProfile -File build/build-focus-helper.ps1
 npm start           # run locally
 npm run dist:win    # installer + zip in widget/dist (on Linux this needs wine)
 ```

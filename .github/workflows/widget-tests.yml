@@ -19,5 +19,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Build and smoke-test native helper
+        shell: pwsh
+        run: ./widget/build/build-focus-helper.ps1
       - run: node --check widget/src/main.js
       - run: node --test widget/test/*.test.js

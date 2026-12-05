@@ -1,10 +1,10 @@
-const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, globalShortcut, nativeTheme } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, dialog, globalShortcut, nativeTheme, shell } = require("electron");
 
 const TOGGLE_SHORTCUT = "CommandOrControl+Alt+T";
 const path = require("path");
 const fs = require("fs");
 const { startBridge } = require("./bridge");
-const { createCommandHandler } = require("./focus-browser");
+const { activateBrowser, createCommandHandler } = require("./focus-browser");
 const { configureHooks, MARK } = require("./hooks-setup");
 const { initUpdater, checkForUpdatesNow } = require("./updater");
 
@@ -17,6 +17,15 @@ let tray;
 let bridge;
 let prefs = { x: null, y: null, collapsed: false, startWithWindows: true, theme: "system" };
 const prefsFile = () => path.join(app.getPath("userData"), "prefs.json");
+
+const focusLog = () => path.join(app.getPath("userData"), "focus.log");
+function logFocus(browser, result) {
+  try { fs.appendFileSync(focusLog(), `${new Date().toISOString()} ${browser} ${result}\n`); } catch {}
+}
+function openFocusLog() {
+  try { if (!fs.existsSync(focusLog())) fs.writeFileSync(focusLog(), "No browser focus attempts recorded.\n"); } catch {}
+  shell.openPath(focusLog());
+}
 
 function loadPrefs() {
   try {
@@ -149,6 +158,7 @@ function menuTemplate() {
       click: () => setupTerminalHooks(false)
     },
     { type: "separator" },
+    { label: "Open focus diagnostics", visible: process.platform === "win32", click: openFocusLog },
     { label: `Check for updates (v${app.getVersion()})`, visible: process.platform === "win32", click: checkForUpdatesNow },
     { label: "Quit", click: () => app.quit() }
   ];
@@ -243,7 +253,14 @@ if (process.argv.includes("--remove-hooks")) {
     // Re-applied on every launch: updating from 1.0.0/1.0.1 runs their uninstaller, which deletes the Run key.
     if (process.platform !== "linux") app.setLoginItemSettings({ openAtLogin: prefs.startWithWindows !== false });
     bridge = startBridge((state) => win && win.webContents.send("state", state));
-    handleCommand = createCommandHandler(bridge);
+    handleCommand = createCommandHandler(bridge, {
+      prepare: () => win.focus(),
+      activate: (browser, options) => activateBrowser(browser, {
+        ...options,
+        helper: app.isPackaged ? path.join(process.resourcesPath, "foreground-helper.exe") : undefined
+      }),
+      log: logFocus
+    });
     createWindow();
     buildTray();
     if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleCollapsed)) {
