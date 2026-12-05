@@ -4,6 +4,7 @@ const TOGGLE_SHORTCUT = "CommandOrControl+Alt+T";
 const path = require("path");
 const fs = require("fs");
 const { startBridge } = require("./bridge");
+const { createCommandHandler } = require("./focus-browser");
 const { configureHooks, MARK } = require("./hooks-setup");
 const { initUpdater, checkForUpdatesNow } = require("./updater");
 
@@ -214,7 +215,8 @@ ipcMain.on("fit-height", (_, height) => {
   win.setSize(w, h);
   win.setResizable(false);
 });
-ipcMain.on("command", (_, cmd) => bridge.sendCommand(cmd));
+let handleCommand;
+ipcMain.on("command", (_, cmd) => handleCommand(cmd));
 
 if (process.platform === "win32") app.setAppUserModelId("com.hgunta.llmthreadwidget");
 // Keep the settings folder from before the OpenToaster rename (prefs, hook script, update log).
@@ -241,6 +243,7 @@ if (process.argv.includes("--remove-hooks")) {
     // Re-applied on every launch: updating from 1.0.0/1.0.1 runs their uninstaller, which deletes the Run key.
     if (process.platform !== "linux") app.setLoginItemSettings({ openAtLogin: prefs.startWithWindows !== false });
     bridge = startBridge((state) => win && win.webContents.send("state", state));
+    handleCommand = createCommandHandler(bridge);
     createWindow();
     buildTray();
     if (!globalShortcut.register(TOGGLE_SHORTCUT, toggleCollapsed)) {
