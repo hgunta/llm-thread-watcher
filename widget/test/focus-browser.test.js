@@ -55,21 +55,48 @@ test("a newer click supersedes an older pending focus command", async () => {
   assert.deepEqual(calls, [second]);
 });
 
-test("native helper uses a fixed command and allowlisted browser process; errors fall back", async () => {
+test("native helper uses fixed executable and allowlisted args; reports errors", async () => {
   const runs = [];
   const run = (file, args, options, callback) => {
     runs.push({ file, args, options });
-    callback(Error("PowerShell blocked"));
+    callback(Object.assign(Error("denied"), { code: 12 }));
   };
-  await activateBrowser("Chrome", { platform: "win32", run });
-  await activateBrowser("Edge", { platform: "win32", run });
-  await activateBrowser("other", { platform: "win32", run });
-  await activateBrowser("Chrome", { platform: "darwin", run });
+  assert.equal(await activateBrowser("Chrome", { platform: "win32", run }), "windows-denied-activation");
+  assert.equal(await activateBrowser("Edge", { platform: "win32", run }), "windows-denied-activation");
+  assert.equal(await activateBrowser("other", { platform: "win32", run }), "unsupported");
+  assert.equal(await activateBrowser("Chrome", { platform: "darwin", run }), "unsupported");
   assert.equal(runs.length, 2);
-  assert.match(runs[0].file, /powershell\.exe$/);
-  assert.equal(runs[0].options.env.TOASTER_BROWSER_PROCESS, "chrome");
-  assert.equal(runs[1].options.env.TOASTER_BROWSER_PROCESS, "msedge");
+  assert.match(runs[0].file, /foreground-helper\.exe$/);
+  assert.deepEqual(runs[0].args, ["chrome", String(process.pid)]);
+  assert.deepEqual(runs[1].args, ["msedge", String(process.pid)]);
   assert.equal(runs[0].options.windowsHide, true);
-  assert.equal(runs[0].options.timeout, 3000);
-  assert.deepEqual(runs[0].args, runs[1].args);
+  assert.equal(runs[0].options.timeout, 2000);
+});
+
+test("click acquires widget focus first and logs the measured native outcome", async () => {
+  const calls = [];
+  const bridge = {
+    snapshot: () => ({ threads: [{ clientId: 1, tabId: 3, browser: "Chrome" }] }),
+    sendCommand: (cmd) => calls.push(cmd)
+  };
+  const handler = createCommandHandler(bridge, {
+    platform: "win32",
+    prepare: () => calls.push("widget-focus"),
+    activate: async (browser, options) => {
+      assert.equal(options.signal.aborted, false);
+      calls.push(browser);
+      return "activation-not-confirmed";
+    },
+    log: (...args) => calls.push(args)
+  });
+  const cmd = { type: "focus", clientId: 1, tabId: 3 };
+  await handler(cmd);
+  assert.deepEqual(calls, ["widget-focus", "Chrome", ["Chrome", "activation-not-confirmed"], cmd]);
+});
+
+test("missing helper or denied foreground are not reported as success", async () => {
+  for (const [code, expected] of [[10,"widget-not-foreground-or-user-switched"], [11,"no-browser-window"], [13,"activation-not-confirmed"], ["ENOENT","helper-missing"]]) {
+    assert.equal(await activateBrowser("Chrome", { platform: "win32", run: (_, __, ___, cb) => cb({ code }) }), expected);
+  }
+  assert.equal(await activateBrowser("Chrome", { platform: "win32", run: (_, __, ___, cb) => cb(null) }), "browser-foreground-confirmed");
 });

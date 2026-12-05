@@ -24,6 +24,8 @@ jobs:
         run: |
           $version = (Get-Content widget/package.json | ConvertFrom-Json).version
           if ("v$version" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} doesn't match widget/package.json version $version" }
+      - name: Build and smoke-test native helper
+        run: ./widget/build/build-focus-helper.ps1
       - name: Build and publish installer
         working-directory: widget
         env:
